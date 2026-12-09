@@ -8,6 +8,7 @@ const {
   isBusinessOwnerOrAdmin,
   signSessionToken
 } = require('../middlewares/auth');
+const { ensureShortImageUrl, ensureImageField } = require('../utils/imageStorage');
 
 const router = express.Router();
 
@@ -272,6 +273,7 @@ router.get('/get-biz', optionalAuth, async (req, res) => {
             desc: s.description || '',
             color: s.color || '',
             photo: s.image || '',
+            active: s.active !== false,
             points: s.points != null ? parseInt(s.points, 10) : 10
           };
         }),
@@ -440,7 +442,9 @@ router.get('/get-db', verifyToken, requireRole('super_admin'), async (req, res) 
               dur: parseInt(s.duration) || 30,
               desc: s.description || '',
               color: s.color || '',
-              photo: s.image || ''
+              photo: s.image || '',
+              active: s.active !== false,
+              points: s.points != null ? parseInt(s.points, 10) : 10
             };
           }),
           horario: (w.horario && Array.isArray(w.horario) && w.horario.length > 0)
@@ -579,8 +583,8 @@ router.post('/update-biz', optionalAuth, async (req, res) => {
     if (data.type !== undefined) payload.type = data.type;
     if (data.desc !== undefined) payload.desc_text = data.desc;
     else if (data.desc_text !== undefined) payload.desc_text = data.desc_text;
-    if (data.logo !== undefined) payload.logo = data.logo;
-    if (data.cover !== undefined) payload.cover = data.cover;
+    if (data.logo !== undefined) payload.logo = await ensureShortImageUrl(data.logo);
+    if (data.cover !== undefined) payload.cover = await ensureShortImageUrl(data.cover);
     if (data.insta !== undefined) payload.insta = data.insta;
     if (data.facebook !== undefined) payload.facebook = data.facebook;
     if (data.x_url !== undefined) payload.x_url = data.x_url;
@@ -588,7 +592,7 @@ router.post('/update-biz', optionalAuth, async (req, res) => {
     if (data.joinDate !== undefined) payload.join_date = data.joinDate;
     else if (data.join_date !== undefined) payload.join_date = data.join_date;
     if (data.horario !== undefined) payload.horario = Array.isArray(data.horario) ? data.horario : [];
-    if (data.photos !== undefined) payload.photos = Array.isArray(data.photos) ? data.photos : [];
+    if (data.photos !== undefined) payload.photos = Array.isArray(data.photos) ? await ensureImageField(data.photos) : [];
     if (data.loyalty !== undefined) payload.loyalty = data.loyalty;
     if (data.referred_by_code !== undefined) payload.referred_by_code = data.referred_by_code;
 

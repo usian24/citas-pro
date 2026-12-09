@@ -328,16 +328,21 @@ function bindProdPhotoInput() {
   fi.addEventListener('change', async function () {
     var files = Array.from(fi.files || []);
     if (!files.length) return;
-    toast('Subiendo imagen...', '#4A7FD4');
+    var uploadedCount = 0;
+    toast('Optimizando y subiendo imagen...', '#4A7FD4');
     for (var i = 0; i < files.length; i++) {
       try {
         var f = files[i];
+        if (typeof validImageType === 'function' && !validImageType(f)) {
+          toast('Solo JPG/PNG/WebP (máx 5MB)', '#EF4444');
+          continue;
+        }
         if (typeof processImageForUpload === 'function') {
           f = await processImageForUpload(f);
         }
         if (typeof uploadToImgBB === 'function') {
           var url = await uploadToImgBB(f);
-          if (url) window._prodPhotos.push(url);
+          if (url) { window._prodPhotos.push(url); uploadedCount++; }
         }
       } catch (e) {
         console.error('Error subiendo foto de producto:', e);
@@ -345,7 +350,7 @@ function bindProdPhotoInput() {
     }
     fi.value = '';
     renderProdPhotoPreviews();
-    toast('Imagen lista', '#22C55E');
+    if (uploadedCount > 0) toast('Imagen lista', '#22C55E');
   });
 }
 

@@ -570,9 +570,6 @@ window.onload = async function () {
     }
   });
 
-  on('wk-add-svc-btn', 'click', function () {
-    if (typeof openWorkerSvcModal === 'function') openWorkerSvcModal(null);
-  });
   on('wk-add-gallery-btn', 'click', function () {
     var gi = G('wk-gallery-input'); if (gi) gi.click();
   });
@@ -596,10 +593,13 @@ window.onload = async function () {
     var gi = G('wk-profile-photo-input'); if (gi) gi.click();
   });
 
-  /* Modales trabajador */
-  on('close-wk-svc', 'click', function () { closeOv('ov-wk-svc'); });
-  on('save-wk-svc-btn', 'click', function () {
-    if (typeof saveWorkerSvc === 'function') saveWorkerSvc();
+  /* Modales trabajador y servicios del dueño */
+  on('close-biz-svc', 'click', function () { closeOv('ov-biz-svc'); });
+  on('save-biz-svc-btn', 'click', function () {
+    if (typeof saveBizSvc === 'function') saveBizSvc();
+  });
+  on('del-biz-svc-btn', 'click', function () {
+    if (typeof deleteCurrentBizSvc === 'function') deleteCurrentBizSvc();
   });
   on('close-wk-appt-detail', 'click', function () { closeOv('ov-wk-appt-detail'); });
 
@@ -670,8 +670,8 @@ window.onload = async function () {
   window.delService = typeof delService === 'function' ? delService : function () { };
   window.loadBizDirect = typeof loadBizDirect === 'function' ? loadBizDirect : function () { };
   window.openQRModal = typeof openQRModal === 'function' ? openQRModal : function () { };
-  window.openWorkerSvcModal = typeof openWorkerSvcModal === 'function' ? openWorkerSvcModal : function () { };
-  window.delWorkerService = typeof delWorkerService === 'function' ? delWorkerService : function () { };
+  window.openBizSvcModal = typeof openBizSvcModal === 'function' ? openBizSvcModal : function () { };
+  window.confirmDeleteBizSvc = typeof confirmDeleteBizSvc === 'function' ? confirmDeleteBizSvc : function () { };
   window.delWorkerGalleryPhoto = typeof delWorkerGalleryPhoto === 'function' ? delWorkerGalleryPhoto : function () { };
   window.prevWorkerMonth = typeof prevWorkerMonth === 'function' ? prevWorkerMonth : function () { };
   window.nextWorkerMonth = typeof nextWorkerMonth === 'function' ? nextWorkerMonth : function () { };

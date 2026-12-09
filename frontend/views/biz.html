@@ -393,8 +393,13 @@
     </div>
 
     <div class="pane" id="bp-equipo">
-      <div class="sec-hdr"><span class="sec-ttl">Mi equipo</span><button class="btn btn-blue btn-sm" style="width:auto"
-          id="add-worker-btn">Añadir</button></div>
+      <div class="sec-hdr">
+        <span class="sec-ttl">Mi equipo</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="btn btn-dark btn-sm" style="width:auto" onclick="openBizSvcModal(null)">+ Servicio</button>
+          <button type="button" class="btn btn-blue btn-sm" style="width:auto" id="add-worker-btn">Añadir</button>
+        </div>
+      </div>
       <div id="biz-workers-list"></div>
     </div>
 

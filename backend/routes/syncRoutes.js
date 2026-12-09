@@ -2,6 +2,7 @@ const express = require('express');
 const webpush = require('web-push');
 const supabase = require('../db');
 const { verifyToken, optionalAuth, canAccessBusiness, isBusinessOwnerOrAdmin } = require('../middlewares/auth');
+const { ensureShortImageUrl, ensureImageField } = require('../utils/imageStorage');
 
 const router = express.Router();
 
@@ -361,13 +362,16 @@ router.post('/sync', optionalAuth, async (req, res) => {
     }
 
     // ═══════════════════════════════════════
-    // SERVICES — type: "services"
+    // SERVICES — type: "services" (Solo propietario del negocio o super_admin)
     // ═══════════════════════════════════════
     if (type === 'services') {
       const { business_id, worker_id, services } = req.body;
 
       if (!business_id || !Array.isArray(services)) {
         return res.status(400).json({ success: false, error: 'Datos incompletos' });
+      }
+      if (!isBusinessOwnerOrAdmin(req.user, business_id)) {
+        return res.status(403).json({ success: false, error: 'Solo el propietario del negocio puede crear o editar servicios' });
       }
 
       for (const svc of services) {
@@ -382,7 +386,9 @@ router.post('/sync', optionalAuth, async (req, res) => {
           price: parseFloat(svc.price) || 0,
           duration: parseInt(svc.duration) || 30,
           color: svc.color || '',
-          image: svc.image || ''
+          image: await ensureShortImageUrl(svc.image),
+          active: svc.active !== false,
+          points: svc.points != null ? parseInt(svc.points, 10) : 10
         });
 
         if (error) {
@@ -394,18 +400,36 @@ router.post('/sync', optionalAuth, async (req, res) => {
     }
 
     // ═══════════════════════════════════════
-    // DELETE SERVICE — type: "delete_service"
+    // DELETE SERVICE — type: "delete_service" (Solo propietario del negocio o super_admin)
     // ═══════════════════════════════════════
     if (type === 'delete_service') {
-      const { service_id } = req.body;
+      const { service_id, business_id } = req.body;
       if (!service_id) {
         return res.status(400).json({ success: false, error: 'Falta service_id' });
+      }
+
+      let targetBizId = String(business_id || '').trim();
+      if (!targetBizId) {
+        const { data: svcRow } = await supabase
+          .from('services')
+          .select('business_id')
+          .eq('id', String(service_id))
+          .single();
+        if (!svcRow) {
+          return res.status(404).json({ success: false, error: 'Servicio no encontrado' });
+        }
+        targetBizId = svcRow.business_id;
+      }
+
+      if (!isBusinessOwnerOrAdmin(req.user, targetBizId)) {
+        return res.status(403).json({ success: false, error: 'Solo el propietario del negocio puede eliminar servicios' });
       }
 
       const { error } = await supabase
         .from('services')
         .delete()
-        .eq('id', service_id);
+        .eq('id', String(service_id))
+        .eq('business_id', targetBizId);
 
       if (error) {
         return res.status(400).json({ success: false, error: error.message });
@@ -466,7 +490,7 @@ router.post('/sync', optionalAuth, async (req, res) => {
         description: data.description || '',
         price: parseFloat(data.price) || 0,
         stock: parseInt(data.stock) || 0,
-        image: data.image || '',
+        image: await ensureImageField(data.image),
         category: data.category || '',
         rating: parseFloat(data.rating) || 5.0,
         discount_percent: parseFloat(data.discount_percent) || 0

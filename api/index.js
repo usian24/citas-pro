@@ -39,8 +39,8 @@ app.use('/api', appointmentRoutes);
 app.use('/api', utilRoutes);
 app.use('/api', posRoutes);
 
-// Rutas "comodín" por si alguien pide algo que no existe
-app.use((req, res) => {
+// Rutas "comodín" dentro de /api por si alguien pide algo que no existe
+app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada en el Cerebro' });
 });
 

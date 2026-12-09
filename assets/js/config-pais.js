@@ -234,7 +234,7 @@ function buildWhatsAppUrl(phone, text, cod) {
 function actualizarLabelsPrecio() {
   const cfg = getConfigPais(getPaisActivo());
   const label = 'Precio (' + cfg.simbolo + ')';
-  ['prod-price','wk-sv-price'].forEach(function(id) {
+  ['prod-price','biz-sv-price'].forEach(function(id) {
     const el = document.getElementById(id);
     if (!el) return;
     const lbl = el.previousElementSibling;

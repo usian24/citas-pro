@@ -256,7 +256,9 @@ function saveDB() {
         _saveDbSyncTimer = setTimeout(function () {
           if (CUR && CUR.id) {
             syncAppointmentsToCloud(CUR);
-            syncServicesToCloud(CUR);
+            if (!(typeof CUR_WORKER !== 'undefined' && CUR_WORKER)) {
+              syncServicesToCloud(CUR);
+            }
           }
         }, 600);
       }
@@ -347,7 +349,9 @@ function syncServicesToCloud(biz) {
         price: parseFloat(s.price) || 0,
         duration: parseInt(s.dur) || 30,
         color: s.color || '',
-        image: s.photo || ''
+        image: s.photo || '',
+        active: s.active !== false,
+        points: s.points != null ? parseInt(s.points, 10) : 10
       });
     });
   });
@@ -362,7 +366,9 @@ function syncServicesToCloud(biz) {
       price: parseFloat(s.price) || 0,
       duration: parseInt(s.dur) || 30,
       color: s.color || '',
-      image: s.photo || ''
+      image: s.photo || '',
+      active: s.active !== false,
+      points: s.points != null ? parseInt(s.points, 10) : 10
     });
   });
 

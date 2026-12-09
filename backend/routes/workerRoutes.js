@@ -1,6 +1,7 @@
 const express = require('express');
 const supabase = require('../db');
 const { verifyToken, isBusinessOwnerOrAdmin } = require('../middlewares/auth');
+const { ensureShortImageUrl } = require('../utils/imageStorage');
 const router = express.Router();
 
 router.post('/save-worker', verifyToken, async (req, res) => {
@@ -72,8 +73,8 @@ router.post('/save-worker', verifyToken, async (req, res) => {
       email: worker.email || '',
       password: worker.password ? require('bcryptjs').hashSync(worker.password, 10) : existingPass,
       phone: worker.phone || '',
-      avatar: worker.avatar || '',
-      cover: worker.cover || '',
+      avatar: await ensureShortImageUrl(worker.avatar),
+      cover: await ensureShortImageUrl(worker.cover),
       role: worker.role || 'worker',
       horario: worker.horario !== undefined ? (Array.isArray(worker.horario) ? worker.horario : []) : (existingHorario.length ? existingHorario : []),
       // Solo el propietario/admin puede modificar porcentajes de comisión

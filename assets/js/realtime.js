@@ -474,7 +474,9 @@ async function safeRefreshWorkerUI(workerId, bizId) {
   // Comparar si hubo cambios reales antes de tocar el DOM
   var oldHash = _calcAppointmentsHash(CUR_WORKER ? CUR_WORKER.appointments : []);
   var newHash = _calcAppointmentsHash(freshWorker.appointments);
-  if (oldHash === newHash && CUR_WORKER && CUR_WORKER.name === freshWorker.name) {
+  var oldSvcsJson = JSON.stringify((CUR_WORKER && CUR_WORKER.services) || []);
+  var newSvcsJson = JSON.stringify(freshWorker.services || []);
+  if (oldHash === newHash && oldSvcsJson === newSvcsJson && CUR_WORKER && CUR_WORKER.name === freshWorker.name) {
     return; // Sin cambios, no interrumpir la navegación ni redibujar la pantalla
   }
 
@@ -496,6 +498,8 @@ async function safeRefreshWorkerUI(workerId, bizId) {
     var pid = activePane.id;
     if (pid === 'wp-home') {
       if (typeof renderWorkerHomeStats === 'function') renderWorkerHomeStats();
+    } else if (pid === 'wp-servicios') {
+      if (typeof renderWorkerServices === 'function') renderWorkerServices();
     } else if (pid === 'wp-agenda') {
       if (typeof initWorkerAgenda === 'function') initWorkerAgenda();
       if (typeof renderWorkerCalendar === 'function') renderWorkerCalendar();

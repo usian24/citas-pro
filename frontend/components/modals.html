@@ -213,21 +213,33 @@
   </div>
 </div>
 
-<div class="ov bot" id="ov-wk-svc">
+<div class="ov bot" id="ov-biz-svc">
   <div class="mbot" onclick="event.stopPropagation()">
-    <div class="mhdr"><span class="mttl" id="wk-svc-ttl">Añadir servicio</span><div class="xbtn" id="close-wk-svc">×</div></div>
-    <div class="field"><label>Nombre</label><input class="inp" id="wk-sv-name" placeholder="Ej: Corte de cabello" maxlength="60"/></div>
-    <div style="display:flex;gap:10px">
-      <div class="field" style="flex:1"><label>Precio</label><input class="inp" id="wk-sv-price" type="number" placeholder="12" min="0" max="9999" step="0.5"/></div>
-      <div class="field" style="flex:1"><label>Duración (min)</label><input class="inp" id="wk-sv-dur" type="number" placeholder="30" min="5" max="480" step="5"/></div>
+    <div class="mhdr"><span class="mttl" id="biz-svc-ttl">Añadir servicio</span><div class="xbtn" id="close-biz-svc">×</div></div>
+    <div class="field" id="biz-sv-workers-multi-wrap">
+      <label>Barbero / Trabajador vinculado *</label>
+      <div id="biz-sv-workers-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"></div>
     </div>
-    <div class="field"><label>Descripción</label><input class="inp" id="wk-sv-desc" placeholder="Breve descripción..." maxlength="150"/></div>
+    <div class="field" id="biz-sv-worker-single-wrap" style="display:none">
+      <label for="biz-sv-worker">Barbero / Trabajador vinculado *</label>
+      <select class="inp" id="biz-sv-worker"></select>
+    </div>
+    <div class="field"><label for="biz-sv-name">Nombre *</label><input class="inp" id="biz-sv-name" placeholder="Ej: Corte de cabello" maxlength="60"/></div>
+    <div style="display:flex;gap:10px">
+      <div class="field" style="flex:1"><label for="biz-sv-price">Precio</label><input class="inp pos-num" id="biz-sv-price" type="number" placeholder="12" min="0" max="9999" step="0.5"/></div>
+      <div class="field" style="flex:1"><label for="biz-sv-dur">Duración (min)</label><input class="inp pos-num" id="biz-sv-dur" type="number" placeholder="30" min="5" max="480" step="5"/></div>
+      <div class="field" style="flex:1"><label for="biz-sv-points">Puntos</label><input class="inp pos-num" id="biz-sv-points" type="number" placeholder="10" min="0" max="1000" step="1"/></div>
+    </div>
+    <div class="field"><label for="biz-sv-desc">Descripción</label><input class="inp" id="biz-sv-desc" placeholder="Breve descripción..." maxlength="150"/></div>
     <div class="field">
       <label>Foto (opcional)</label>
-      <div id="wk-sv-photo-preview" class="photo-upload" onclick="document.getElementById('wk-sv-photo-input').click()"><div style="font-size:13px;color:var(--muted)">Añadir foto</div></div>
-      <input type="file" id="wk-sv-photo-input" accept="image/jpeg,image/png,image/webp" style="display:none"/>
+      <div id="biz-sv-photo-preview" class="photo-upload" onclick="document.getElementById('biz-sv-photo-input').click()"><div style="font-size:13px;color:var(--muted)">Añadir foto</div></div>
+      <input type="file" id="biz-sv-photo-input" accept="image/jpeg,image/png,image/webp" style="display:none"/>
     </div>
-    <button class="btn btn-blue" id="save-wk-svc-btn">Guardar servicio</button>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn btn-red" id="del-biz-svc-btn" style="display:none;width:auto;padding:0 16px">Eliminar</button>
+      <button type="button" class="btn btn-blue" id="save-biz-svc-btn" style="flex:1">Guardar servicio</button>
+    </div>
   </div>
 </div>
 

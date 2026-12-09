@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const supabase = require('../db');
 const { verifyToken, isBusinessOwnerOrAdmin } = require('../middlewares/auth');
+const { ensureShortImageUrl, ensureImageField } = require('../utils/imageStorage');
 
 const router = express.Router();
 
@@ -1001,7 +1002,7 @@ router.post('/pos/product', async (req, res) => {
       tax_rate: product.tax_rate !== undefined && product.tax_rate !== null && product.tax_rate !== '' ? parseFloat(product.tax_rate) : null,
       category: String(product.category || 'General').trim() || 'General',
       discount_percent: Math.min(90, Math.max(0, parseFloat(product.discount_percent) || 0)),
-      image: String(product.image || '').trim(),
+      image: await ensureImageField(product.image),
       active: product.active !== false
     };
 
@@ -1091,7 +1092,7 @@ router.post('/pos/general-service', async (req, res) => {
       duration: Math.max(5, parseInt(service.dur || service.duration, 10) || 30),
       description: String(service.desc || service.description || '').trim(),
       color: String(service.color || '#4A7FD4').trim(),
-      image: String(service.photo || service.image || '').trim(),
+      image: await ensureShortImageUrl(service.photo || service.image),
       active: service.active !== false,
       points: Math.max(0, service.points != null ? parseInt(service.points, 10) : 10)
     };

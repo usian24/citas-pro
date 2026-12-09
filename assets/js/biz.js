@@ -313,7 +313,7 @@ async function uploadToImgBB(file) {
       reader.readAsDataURL(file);
     });
     const controller = new AbortController();
-    const timeoutId = setTimeout(function () { controller.abort(); }, 18000);
+    const timeoutId = setTimeout(function () { controller.abort(); }, 25000);
     const res = await fetch('/api/upload-image', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -336,11 +336,11 @@ function setupPhotoUpload() {
     const fresh = el.cloneNode(true); el.parentNode.replaceChild(fresh, el);
     fresh.addEventListener('change', async function (e) {
       const f = e.target.files[0];
-      if (!f || !validImageType(f)) { toast('Solo JPG/PNG/WebP (máx 5MB)', '#EF4444'); return; }
+      if (!f || !validImageType(f)) { toast('Solo JPG/PNG/WebP (máx 5MB)', '#EF4444'); fresh.value = ''; return; }
       const localUrl = URL.createObjectURL(f);
       onLoad(localUrl, true, f);
       
-      if (!uploadImmediately) return; // Si no subimos de inmediato, terminamos aquí.
+      if (!uploadImmediately) { fresh.value = ''; return; }
 
       // Permitir al navegador renderizar la imagen local antes de bloquear el hilo principal con la compresión
       await new Promise(resolve => setTimeout(resolve, 50));
@@ -350,6 +350,7 @@ function setupPhotoUpload() {
       const url = await uploadToImgBB(optimizedFile);
       if (url) onLoad(url, false);
       window.isUploadingPhoto = false;
+      fresh.value = '';
     });
   }
   function handleImgs(inputId, onLoad) {
@@ -371,6 +372,7 @@ function setupPhotoUpload() {
         if (url) onLoad(url, false);
       }
       window.isUploadingPhoto = false;
+      fresh.value = '';
     });
   }
   handleImg('biz-cover-input', function (d, isPreview) {
@@ -433,6 +435,10 @@ function setupPhotoUpload() {
   handleImg('bar-photo-input', function (d, isPreview) {
     const p = G('bar-photo-preview'); if (p) p.innerHTML = '<img src="' + d + '" class="photo-preview" alt="Foto"/>';
     if (!isPreview) window._barPhoto = d;
+  });
+  handleImg('biz-sv-photo-input', function (d, isPreview) {
+    const p = G('biz-sv-photo-preview'); if (p) p.innerHTML = '<img src="' + d + '" class="photo-preview" alt="Servicio"/>';
+    if (!isPreview) window._bizSvcPhoto = d;
   });
 }
 
@@ -603,6 +609,7 @@ function initProfile() {
 
   if (pfPs) pfPs.textContent = (CUR.plan === 'active' || CUR.plan === 'pro') ? 'Plan activo · Próxima factura el día 1' : CUR.plan === 'trial' ? 'En período de prueba gratuito' : 'Suscripción vencida — contacta soporte';
   const pfPb = G('pf-plan-badge'); if (pfPb) pfPb.innerHTML = planTag(CUR.plan);
+  if (typeof configurarBotonesDePago === 'function') configurarBotonesDePago();
 }
 
 /* ══════════════════════════
@@ -1039,6 +1046,7 @@ function renderBizWorkers() {
         + '</div>'
         + '<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'
         + '<div style="display:flex;gap:6px">'
+        + '<button onclick="openWorkerProfile(\'' + sanitizeText(w.id) + '\')" style="background:var(--bg3);border:1px solid var(--b);border-radius:var(--rpill);padding:6px 10px;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font)">Servicios</button>'
         + '<button onclick="openWorkerModal(\'' + sanitizeText(w.id) + '\')" style="background:var(--bblue);border:1px solid rgba(74,127,212,.2);border-radius:var(--rpill);padding:6px 12px;color:var(--blue);font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font)">Editar</button>'
         + '<button onclick="confirmDeleteWorker(\'' + sanitizeText(w.id) + '\')" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);border-radius:var(--rpill);padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer">&#x2715;</button>'
         + '</div>'
@@ -1050,6 +1058,18 @@ function renderBizWorkers() {
         + '<div style="text-align:center;border-left:1px solid var(--b);border-right:1px solid var(--b)"><div style="font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:3px">Este mes</div><div style="font-size:14px;font-weight:900;color:var(--blue)">' + money(revMes) + '</div><div style="font-size:10px;color:var(--muted)">' + monthAppts.length + ' cita' + (monthAppts.length !== 1 ? 's' : '') + '</div></div>'
         + '<div style="text-align:center"><div style="font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:3px">Total citas</div><div style="font-size:14px;font-weight:900;color:var(--gold)">' + totalAppts + '</div><div style="font-size:10px;color:var(--muted)">' + (w.services || []).length + ' servicios</div></div>'
         + '</div>'
+        /* Servicios asignados al trabajador */
+        + '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">'
+        + '<div style="display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0">'
+        + ((w.services && w.services.length > 0)
+            ? w.services.map(function (s) {
+                return '<button type="button" onclick="openBizSvcModal(\'' + sanitizeText(s.id) + '\',\'' + sanitizeText(w.id) + '\')" style="background:var(--bblue);border:1px solid rgba(74,127,212,.2);border-radius:var(--rpill);padding:4px 10px;color:var(--text);font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px">'
+                  + '<span>' + san(s.name) + '</span><span style="color:var(--blue);font-weight:800;font-variant-numeric:tabular-nums">' + money(s.price) + '</span></button>';
+              }).join('')
+            : '<span style="font-size:12px;color:var(--muted)">Sin servicios vinculados</span>')
+        + '</div>'
+        + '<button type="button" onclick="openBizSvcModal(null,\'' + sanitizeText(w.id) + '\')" style="background:none;border:1px dashed rgba(74,127,212,.45);border-radius:var(--rpill);padding:4px 10px;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0">+ Servicio</button>'
+        + '</div>'
         + '</div>';
     }).join('')
     : '<div style="text-align:center;padding:28px;color:var(--muted)"><div style="font-size:13px">No hay trabajadores aún</div></div>');
@@ -1058,6 +1078,7 @@ function renderBizWorkers() {
 function openWorkerProfile(workerId) {
   if (!CUR) return;
   const worker = CUR.workers.find(function (w) { return w.id === workerId; }); if (!worker) return;
+  window._openWorkerProfileId = worker.id;
   const today = new Date().toISOString().split('T')[0];
   const thisMonth = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
   const appts = worker.appointments || [];
@@ -1067,7 +1088,18 @@ function openWorkerProfile(workerId) {
   const completadas = appts.filter(function (a) { return a.status === 'completed'; }).length;
   const svcCount = {}; appts.forEach(function (a) { if (a.svc) svcCount[a.svc] = (svcCount[a.svc] || 0) + 1; });
   let topSvc = '—', topC = 0; Object.keys(svcCount).forEach(function (k) { if (svcCount[k] > topC) { topSvc = k; topC = svcCount[k]; } });
-  const serviciosHtml = (worker.services && worker.services.length > 0) ? worker.services.map(function (s) { return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b)"><span style="font-size:13px">' + san(s.name) + ' <small style="color:var(--muted)">(' + s.dur + ' min)</small></span><span style="font-weight:bold;font-size:14px;color:var(--blue)">' + money(s.price) + '</span></div>'; }).join('') : '<p style="color:var(--muted);font-size:12px;text-align:center;">Sin servicios aún.</p>';
+  const serviciosHtml = (worker.services && worker.services.length > 0)
+    ? worker.services.map(function (s) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--b)">'
+          + '<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:700">' + san(s.name) + '</div>'
+          + '<div style="font-size:11px;color:var(--muted)">' + (parseInt(s.dur, 10) || 30) + ' min · ' + (s.points != null ? parseInt(s.points, 10) : 10) + ' pts' + (s.desc ? ' · ' + san(s.desc) : '') + '</div></div>'
+          + '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">'
+          + '<span style="font-weight:800;font-size:14px;color:var(--blue);font-variant-numeric:tabular-nums">' + money(s.price) + '</span>'
+          + '<button type="button" onclick="openBizSvcModal(\'' + sanitizeText(s.id) + '\',\'' + sanitizeText(worker.id) + '\')" style="background:var(--bblue);border:1px solid rgba(74,127,212,.2);border-radius:var(--rpill);padding:4px 9px;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer">Editar</button>'
+          + '<button type="button" onclick="confirmDeleteBizSvc(\'' + sanitizeText(s.id) + '\',\'' + sanitizeText(worker.id) + '\')" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);border-radius:var(--rpill);padding:4px 8px;color:var(--red);font-size:11px;cursor:pointer">&#x2715;</button>'
+          + '</div></div>';
+      }).join('')
+    : '<p style="color:var(--muted);font-size:12px;text-align:center;margin:8px 0">Sin servicios asignados aún.</p>';
   const av = worker.photo ? '<img src="' + safeImg(worker.photo) + '" style="width:100%;height:100%;object-fit:cover" alt="Foto">' : worker.name.charAt(0).toUpperCase();
   H('worker-profile-content',
     '<div style="text-align:center;padding:20px 20px 10px">'
@@ -1082,7 +1114,12 @@ function openWorkerProfile(workerId) {
     + '<div style="background:var(--bblue);padding:14px;border-radius:16px;text-align:center"><div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:3px">TOTAL GANADO</div><div style="font-size:20px;font-weight:900;color:var(--gold)">' + money(totalIngresos) + '</div></div>'
     + '</div>'
     + '<div style="padding:0 20px 8px"><div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Servicio top: <span style="color:var(--blue3)">' + san(topSvc) + '</span></div></div>'
-    + '<div style="padding:0 20px 20px"><h4 style="font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Catálogo</h4><div style="background:var(--card);padding:10px 15px;border-radius:16px;border:1px solid var(--b);">' + serviciosHtml + '</div></div>'
+    + '<div style="padding:0 20px 20px">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+    + '<h4 style="font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin:0">Servicios asignados</h4>'
+    + '<button type="button" onclick="openBizSvcModal(null,\'' + sanitizeText(worker.id) + '\')" class="btn btn-blue btn-sm" style="width:auto;padding:5px 12px;font-size:11px">+ Añadir</button>'
+    + '</div>'
+    + '<div style="background:var(--card);padding:4px 15px;border-radius:16px;border:1px solid var(--b);">' + serviciosHtml + '</div></div>'
   );
   openOv('ov-worker-profile');
 }
@@ -1133,6 +1170,208 @@ function confirmDeleteWorker(id) {
     CUR.workers = (CUR.workers || []).filter(function (w) { return w.id !== id; });
     saveDB(); renderBizWorkers(); toast('Trabajador eliminado', '#475569');
     fetch('/api/save-worker', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', worker: { id: id } }) }).catch(function () { });
+  });
+}
+
+/* ══════════════════════════
+   SERVICIOS POR TRABAJADOR (GESTIONADOS POR EL DUEÑO)
+══════════════════════════ */
+let _editBizSvcId = null;
+let _editBizSvcWorkerId = null;
+
+function openBizSvcModal(svcId, workerId) {
+  if (!CUR) return;
+  const workers = CUR.workers || [];
+  if (!workers.length) {
+    toast('Primero añade al menos un trabajador en Equipo', '#F59E0B');
+    return;
+  }
+
+  _editBizSvcId = svcId || null;
+  _editBizSvcWorkerId = workerId || null;
+  window._bizSvcPhoto = null;
+
+  if (typeof actualizarLabelsPrecio === 'function') actualizarLabelsPrecio();
+  const priceEl = G('biz-sv-price');
+  if (priceEl && priceEl.previousElementSibling && priceEl.previousElementSibling.tagName === 'LABEL') {
+    const sym = typeof getSimboloMoneda === 'function' ? getSimboloMoneda() : '€';
+    priceEl.previousElementSibling.textContent = 'Precio (' + sym + ') *';
+  }
+
+  T('biz-svc-ttl', _editBizSvcId ? 'Editar servicio' : 'Añadir servicio');
+  const resetPhoto = function () {
+    const pv = G('biz-sv-photo-preview');
+    if (pv) pv.innerHTML = '<div style="font-size:13px;color:var(--muted)">Añadir foto</div>';
+  };
+
+  const multiWrap = G('biz-sv-workers-multi-wrap');
+  const singleWrap = G('biz-sv-worker-single-wrap');
+  const delBtn = G('del-biz-svc-btn');
+
+  if (_editBizSvcId) {
+    let foundSvc = null;
+    let ownerW = null;
+    workers.forEach(function (w) {
+      if (_editBizSvcWorkerId && String(w.id) !== String(_editBizSvcWorkerId)) return;
+      const hit = (w.services || []).find(function (s) { return String(s.id) === String(_editBizSvcId); });
+      if (hit) { foundSvc = hit; ownerW = w; }
+    });
+    if (!foundSvc) {
+      workers.forEach(function (w) {
+        if (foundSvc) return;
+        const hit = (w.services || []).find(function (s) { return String(s.id) === String(_editBizSvcId); });
+        if (hit) { foundSvc = hit; ownerW = w; }
+      });
+    }
+    if (!foundSvc || !ownerW) { toast('Servicio no encontrado', '#EF4444'); return; }
+    _editBizSvcWorkerId = ownerW.id;
+
+    if (multiWrap) multiWrap.style.display = 'none';
+    if (singleWrap) singleWrap.style.display = 'block';
+    const sel = G('biz-sv-worker');
+    if (sel) {
+      sel.innerHTML = workers.map(function (w) {
+        return '<option value="' + san(w.id) + '"' + (String(w.id) === String(ownerW.id) ? ' selected' : '') + '>' + san(w.name) + '</option>';
+      }).join('');
+    }
+    if (G('biz-sv-name')) G('biz-sv-name').value = foundSvc.name || '';
+    if (G('biz-sv-price')) G('biz-sv-price').value = foundSvc.price != null ? foundSvc.price : '';
+    if (G('biz-sv-dur')) G('biz-sv-dur').value = foundSvc.dur || 30;
+    if (G('biz-sv-points')) G('biz-sv-points').value = foundSvc.points != null ? foundSvc.points : 10;
+    if (G('biz-sv-desc')) G('biz-sv-desc').value = foundSvc.desc || '';
+    const pv = G('biz-sv-photo-preview');
+    if (pv && foundSvc.photo) pv.innerHTML = '<img src="' + safeImg(foundSvc.photo) + '" class="photo-preview" alt="Servicio"/>';
+    else resetPhoto();
+    if (delBtn) delBtn.style.display = 'inline-flex';
+  } else {
+    if (multiWrap) multiWrap.style.display = 'block';
+    if (singleWrap) singleWrap.style.display = 'none';
+    const listEl = G('biz-sv-workers-list');
+    if (listEl) {
+      listEl.innerHTML = workers.map(function (w) {
+        const checked = (_editBizSvcWorkerId && String(_editBizSvcWorkerId) === String(w.id)) || (!_editBizSvcWorkerId && workers.length === 1);
+        return '<label style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:var(--rpill);background:var(--bg3);border:1px solid var(--b);font-size:12px;font-weight:600;cursor:pointer">'
+          + '<input type="checkbox" class="biz-sv-worker-chk" value="' + san(w.id) + '"' + (checked ? ' checked' : '') + ' style="accent-color:var(--blue)"/>'
+          + '<span>' + san(w.name) + '</span></label>';
+      }).join('');
+    }
+    ['biz-sv-name', 'biz-sv-price', 'biz-sv-desc'].forEach(function (fid) { const e = G(fid); if (e) e.value = ''; });
+    if (G('biz-sv-dur')) G('biz-sv-dur').value = '30';
+    if (G('biz-sv-points')) G('biz-sv-points').value = '10';
+    resetPhoto();
+    if (delBtn) delBtn.style.display = 'none';
+  }
+  openOv('ov-biz-svc');
+}
+
+function saveBizSvc() {
+  if (!CUR) return;
+  const name = sanitizeText(V('biz-sv-name'));
+  const price = safeNum(V('biz-sv-price'), -1);
+  const dur = Math.max(5, safeInt(V('biz-sv-dur'), 30));
+  const points = Math.max(0, safeInt(V('biz-sv-points'), 10));
+  const desc = sanitizeText(V('biz-sv-desc'));
+  const newPhoto = window._bizSvcPhoto || null;
+
+  if (!name) { toast('Nombre del servicio requerido', '#EF4444'); return; }
+  if (isNaN(price) || price < 0) { toast('Introduce un precio válido', '#EF4444'); return; }
+
+  let refreshProfileId = null;
+  if (_editBizSvcId) {
+    const targetWorkerId = V('biz-sv-worker') || _editBizSvcWorkerId;
+    const oldWorker = (CUR.workers || []).find(function (w) { return String(w.id) === String(_editBizSvcWorkerId); });
+    const targetWorker = (CUR.workers || []).find(function (w) { return String(w.id) === String(targetWorkerId); });
+    if (!oldWorker || !targetWorker) { toast('Trabajador no encontrado', '#EF4444'); return; }
+    const idx = (oldWorker.services || []).findIndex(function (s) { return String(s.id) === String(_editBizSvcId); });
+    if (idx < 0) { toast('Servicio no encontrado', '#EF4444'); return; }
+    const existing = oldWorker.services[idx];
+    const updated = Object.assign({}, existing, {
+      name: name,
+      price: price,
+      dur: dur,
+      points: points,
+      desc: desc,
+      photo: newPhoto || existing.photo || '',
+      active: existing.active !== false
+    });
+    if (String(oldWorker.id) === String(targetWorker.id)) {
+      oldWorker.services[idx] = updated;
+    } else {
+      oldWorker.services.splice(idx, 1);
+      if (!targetWorker.services) targetWorker.services = [];
+      targetWorker.services.push(updated);
+    }
+    refreshProfileId = oldWorker.id;
+  } else {
+    const checked = Array.from(document.querySelectorAll('.biz-sv-worker-chk:checked')).map(function (el) { return el.value; });
+    if (!checked.length) { toast('Selecciona al menos un trabajador', '#EF4444'); return; }
+    const baseTs = Date.now();
+    checked.forEach(function (wid, idx) {
+      const w = (CUR.workers || []).find(function (x) { return String(x.id) === String(wid); });
+      if (!w) return;
+      if (!w.services) w.services = [];
+      w.services.push({
+        id: 'ws_' + baseTs + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+        name: name,
+        price: price,
+        dur: dur,
+        points: points,
+        desc: desc,
+        photo: newPhoto || '',
+        active: true
+      });
+    });
+    refreshProfileId = checked.length === 1 ? checked[0] : (window._openWorkerProfileId || null);
+  }
+
+  _editBizSvcId = null;
+  _editBizSvcWorkerId = null;
+  window._bizSvcPhoto = null;
+  saveDB();
+  if (typeof syncServicesToCloud === 'function') syncServicesToCloud(CUR);
+  renderBizWorkers();
+  closeOv('ov-biz-svc');
+  if (refreshProfileId && G('ov-worker-profile') && G('ov-worker-profile').classList.contains('on')) {
+    openWorkerProfile(window._openWorkerProfileId || refreshProfileId);
+  }
+  if (typeof posRender === 'function' && G('bp-caja') && G('bp-caja').classList.contains('on')) {
+    posRender();
+  }
+  toast('Servicio guardado', '#22C55E');
+}
+
+function deleteCurrentBizSvc() {
+  if (!_editBizSvcId) return;
+  confirmDeleteBizSvc(_editBizSvcId, _editBizSvcWorkerId);
+}
+
+function confirmDeleteBizSvc(svcId, workerId) {
+  openConfirmModal('Eliminar servicio', '¿Seguro que quieres eliminar este servicio del barbero?', function () {
+    if (!CUR) return;
+    let targetW = (CUR.workers || []).find(function (w) { return String(w.id) === String(workerId); });
+    if (!targetW) {
+      targetW = (CUR.workers || []).find(function (w) { return (w.services || []).some(function (s) { return String(s.id) === String(svcId); }); });
+    }
+    if (targetW) {
+      targetW.services = (targetW.services || []).filter(function (s) { return String(s.id) !== String(svcId); });
+    }
+    _editBizSvcId = null;
+    _editBizSvcWorkerId = null;
+    closeOv('ov-biz-svc');
+    saveDB();
+    renderBizWorkers();
+    fetch('/api/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'delete_service', business_id: CUR.id, service_id: svcId })
+    }).catch(function () {});
+    if (G('ov-worker-profile') && G('ov-worker-profile').classList.contains('on') && (window._openWorkerProfileId || (targetW && targetW.id))) {
+      openWorkerProfile(window._openWorkerProfileId || targetW.id);
+    }
+    if (typeof posRender === 'function' && G('bp-caja') && G('bp-caja').classList.contains('on')) {
+      posRender();
+    }
+    toast('Servicio eliminado', '#475569');
   });
 }
 

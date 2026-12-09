@@ -24,8 +24,13 @@ function processImageForUpload(file) {
         let height = img.height;
 
         if (width > MAX_SIZE || height > MAX_SIZE) {
-          if (width > height) { height *= MAX_SIZE / width; width = MAX_SIZE; } 
-          else { width *= MAX_SIZE / height; height = MAX_SIZE; }
+          if (width > height) {
+            height = Math.round(height * (MAX_SIZE / width));
+            width = MAX_SIZE;
+          } else {
+            width = Math.round(width * (MAX_SIZE / height));
+            height = MAX_SIZE;
+          }
         }
 
         const canvas = document.createElement('canvas');
@@ -36,12 +41,12 @@ function processImageForUpload(file) {
 
         canvas.toBlob(function (blob) {
           if (!blob) return resolve(file);
-          const newFile = new File([blob], file.name.replace(/\.[^/.]+$/, "") + ".webp", {
+          const newFile = new File([blob], (file.name || 'image').replace(/\.[^/.]+$/, "") + ".webp", {
             type: 'image/webp',
             lastModified: Date.now()
           });
           resolve(newFile);
-        }, 'image/webp', 0.8);
+        }, 'image/webp', 0.78);
       };
       img.onerror = () => resolve(file);
       img.src = e.target.result;

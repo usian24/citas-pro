@@ -2,6 +2,7 @@ const express = require('express');
 const { Resend } = require('resend');
 const supabase = require('../db');
 const { optionalAuth } = require('../middlewares/auth');
+const { uploadBase64ToStorage } = require('../utils/imageStorage');
 const router = express.Router();
 
 // ═══════════════════════════════════════════════════
@@ -307,7 +308,7 @@ router.post('/send-email', optionalAuth, async (req, res) => {
 });
 
 // ═══════════════════════════════════════════════════
-// POST /api/upload-image — Almacenamiento seguro en Supabase Storage (con fallback a ImgBB)
+// POST /api/upload-image — Almacenamiento seguro en Supabase Storage (URL corta)
 // ═══════════════════════════════════════════════════
 router.post('/upload-image', optionalAuth, async (req, res) => {
   try {
@@ -315,84 +316,12 @@ router.post('/upload-image', optionalAuth, async (req, res) => {
       return res.status(429).json({ success: false, error: 'Demasiadas subidas de imagen. Espera unos minutos.' });
     }
 
-    let raw = String((req.body && req.body.image) || '').trim();
-    if (!raw) {
-      return res.status(400).json({ success: false, error: 'Falta imagen en base64' });
-    }
-
-    let mimeType = 'image/jpeg';
-    let ext = 'jpg';
-    if (raw.startsWith('data:')) {
-      const match = raw.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
-      if (match) {
-        mimeType = match[1];
-        if (mimeType.includes('png')) ext = 'png';
-        else if (mimeType.includes('webp')) ext = 'webp';
-        else if (mimeType.includes('gif')) ext = 'gif';
-      }
-      const commaIdx = raw.indexOf(',');
-      if (commaIdx > 0) raw = raw.slice(commaIdx + 1);
-    }
-
-    if (raw.length > 8 * 1024 * 1024) {
-      return res.status(413).json({ success: false, error: 'La imagen supera el límite permitido (5MB)' });
-    }
-
-    const buffer = Buffer.from(raw, 'base64');
-    const fileName = `uploads/${Date.now()}_${Math.random().toString(36).substring(2, 9)}.${ext}`;
-
-    // 1. Subida nativa a Supabase Storage (rápido, seguro, permanente)
-    let { data: storageData, error: storageErr } = await supabase.storage
-      .from('citaspro-uploads')
-      .upload(fileName, buffer, {
-        contentType: mimeType,
-        upsert: true
-      });
-
-    // Si el bucket aún no existe en el entorno actual, crearlo automáticamente y reintentar
-    if (storageErr && /not found|bucket/i.test(storageErr.message || '')) {
-      await supabase.storage.createBucket('citaspro-uploads', {
-        public: true,
-        fileSizeLimit: 10485760,
-        allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-      }).catch(() => {});
-      const retry = await supabase.storage
-        .from('citaspro-uploads')
-        .upload(fileName, buffer, { contentType: mimeType, upsert: true });
-      storageData = retry.data;
-      storageErr = retry.error;
-    }
-
-    if (!storageErr && storageData) {
-      const { data: pubData } = supabase.storage
-        .from('citaspro-uploads')
-        .getPublicUrl(fileName);
-
-      if (pubData && pubData.publicUrl) {
-        return res.status(200).json({ success: true, url: pubData.publicUrl });
-      }
-    }
-
-    // 2. Fallback a ImgBB por si Supabase Storage no estuviera disponible
-    const apiKey = process.env.IMGBB_API_KEY;
-    if (apiKey) {
-      const params = new URLSearchParams();
-      params.append('image', raw);
-      const imgRes = await fetch('https://api.imgbb.com/1/upload?key=' + encodeURIComponent(apiKey), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: params.toString()
-      });
-      const imgData = await imgRes.json().catch(() => null);
-      if (imgRes.ok && imgData && imgData.success && imgData.data && imgData.data.url) {
-        return res.status(200).json({ success: true, url: imgData.data.url });
-      }
-    }
-
-    throw new Error(storageErr ? storageErr.message : 'No se pudo almacenar la imagen');
+    const result = await uploadBase64ToStorage(req.body && req.body.image);
+    return res.status(200).json({ success: true, url: result.url });
   } catch (err) {
     console.error('[UPLOAD] Error en /api/upload-image:', err);
-    return res.status(500).json({ success: false, error: 'Error procesando la imagen: ' + err.message });
+    const code = err.statusCode || 500;
+    return res.status(code).json({ success: false, error: code >= 500 ? ('Error procesando la imagen: ' + err.message) : err.message });
   }
 });
 

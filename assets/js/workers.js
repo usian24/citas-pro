@@ -410,10 +410,8 @@ function prevWorkerMonth() { workerCalDate.setMonth(workerCalDate.getMonth() - 1
 function nextWorkerMonth() { workerCalDate.setMonth(workerCalDate.getMonth() + 1); renderWorkerCalendar(); }
 
 /* ══════════════════════════
-   SERVICIOS TRABAJADOR
+   SERVICIOS TRABAJADOR (SOLO LECTURA)
 ══════════════════════════ */
-var editWorkerSvc = null;
-
 function renderWorkerServices() {
   if (!CUR_WORKER) return;
   var svcs = CUR_WORKER.services || [];
@@ -422,49 +420,11 @@ function renderWorkerServices() {
       var thumb = s.photo ? '<img src="' + sanitizeImageDataURL(s.photo) + '" style="width:46px;height:46px;border-radius:11px;object-fit:cover;flex-shrink:0" alt="Servicio">'
         : '<div style="width:46px;height:46px;border-radius:11px;background:var(--bblue);color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></div>';
       return '<div style="background:var(--card);border:1px solid var(--b);border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px">'
-        + thumb + '<div style="flex:1"><div style="font-weight:700;font-size:14px">' + san(s.name) + '</div>'
-        + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + s.dur + 'min' + (s.desc ? ' · ' + san(s.desc) : '') + '</div></div>'
-        + '<div style="text-align:right;flex-shrink:0"><div style="font-weight:800;font-size:16px;color:var(--blue)">' + money(s.price) + '</div>'
-        + '<div style="display:flex;gap:5px;margin-top:6px">'
-        + '<button onclick="openWorkerSvcModal(\'' + sanitizeText(s.id) + '\')" style="background:var(--bblue);border:1px solid rgba(74,127,212,.2);border-radius:var(--rpill);padding:5px 10px;color:var(--blue);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font)">Editar</button>'
-        + '<button onclick="delWorkerService(\'' + sanitizeText(s.id) + '\')" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);border-radius:var(--rpill);padding:5px 8px;color:var(--red);font-size:12px;cursor:pointer">&#x2715;</button>'
-        + '</div></div></div>';
+        + thumb + '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">' + san(s.name) + '</div>'
+        + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + (parseInt(s.dur, 10) || 30) + ' min' + (s.desc ? ' · ' + san(s.desc) : '') + '</div></div>'
+        + '<div style="text-align:right;flex-shrink:0"><div style="font-weight:800;font-size:16px;color:var(--blue);font-variant-numeric:tabular-nums">' + money(s.price) + '</div></div></div>';
     }).join(''));
-  } else { H('wk-svcs-list', '<div style="text-align:center;padding:28px;color:var(--muted)"><div style="font-size:13px">Sin servicios aún</div></div>'); }
-}
-
-function openWorkerSvcModal(id) {
-  editWorkerSvc = id || null; window._wkSvcPhoto = null;
-  T('wk-svc-ttl', id ? 'Editar servicio' : 'Añadir servicio');
-  var reset = function () { var p = G('wk-sv-photo-preview'); if (p) p.innerHTML = '<div style="font-size:13px;color:var(--muted)">Añadir foto</div>'; };
-  if (id && CUR_WORKER) {
-    var s = (CUR_WORKER.services || []).filter(function (x) { return String(x.id) === String(id); })[0];
-    if (s) {
-      var n = G('wk-sv-name'), pr = G('wk-sv-price'), dr = G('wk-sv-dur'), ds = G('wk-sv-desc');
-      if (n) n.value = s.name; if (pr) pr.value = s.price; if (dr) dr.value = s.dur; if (ds) ds.value = s.desc || '';
-      var pv = G('wk-sv-photo-preview'); if (pv && s.photo) pv.innerHTML = '<img src="' + sanitizeImageDataURL(s.photo) + '" class="photo-preview" alt="Servicio"/>'; else reset();
-    }
-  } else {
-    ['wk-sv-name', 'wk-sv-price', 'wk-sv-desc'].forEach(function (i) { var e = G(i); if (e) e.value = ''; });
-    var dv = G('wk-sv-dur'); if (dv) dv.value = '30'; reset();
-  }
-  openOv('ov-wk-svc');
-}
-
-function saveWorkerSvc() {
-  var name = sanitizeText(V('wk-sv-name')), price = safeNum(V('wk-sv-price'), 0), dur = safeInt(V('wk-sv-dur'), 30), desc = sanitizeText(V('wk-sv-desc')), photo = window._wkSvcPhoto || null;
-  if (!name) { toast('Nombre requerido', '#EF4444'); return; }
-  if (!CUR_WORKER) return; if (!CUR_WORKER.services) CUR_WORKER.services = [];
-  if (editWorkerSvc) { var s = CUR_WORKER.services.filter(function (x) { return String(x.id) === String(editWorkerSvc); })[0]; if (s) { s.name = name; s.price = price; s.dur = dur; s.desc = desc; if (photo) s.photo = photo; } }
-  else CUR_WORKER.services.push({ id: 'ws_' + Date.now(), name: name, price: price, dur: dur, desc: desc, photo: photo || '' });
-  editWorkerSvc = null; window._wkSvcPhoto = null; saveDB(); renderWorkerServices(); closeOv('ov-wk-svc'); toast('Servicio guardado', '#4A7FD4');
-}
-
-function delWorkerService(id) {
-  if (!CUR_WORKER) return;
-  CUR_WORKER.services = (CUR_WORKER.services || []).filter(function (s) { return String(s.id) !== String(id); });
-  saveDB(); renderWorkerServices(); toast('Servicio eliminado', '#475569');
-  fetch('/api/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'delete_service', service_id: id }) }).catch(function () { });
+  } else { H('wk-svcs-list', '<div style="text-align:center;padding:28px;color:var(--muted)"><div style="font-size:13px">Tu negocio aún no te ha asignado servicios</div></div>'); }
 }
 
 /* ══════════════════════════
@@ -797,20 +757,22 @@ async function saveWorkerHorario() {
 function setupWorkerPhotoUpload() {
   var coverInp = G('wk-profile-cover-input'); if (coverInp) {
     coverInp.addEventListener('change', async function (e) {
-      var f = e.target.files[0]; if (!f || !validImageType(f)) { toast('Solo JPG/PNG/WebP (máx 5MB)', '#EF4444'); return; }
+      var f = e.target.files[0]; if (!f || !validImageType(f)) { toast('Solo JPG/PNG/WebP (máx 5MB)', '#EF4444'); coverInp.value = ''; return; }
       toast('Optimizando y subiendo...', '#F59E0B');
       var optimizedFile = await processImageForUpload(f);
       var url = await uploadToImgBB(optimizedFile);
       if (url && CUR_WORKER) { CUR_WORKER.cover = url; saveDB(); renderWorkerProfile(); toast('Portada guardada en la nube', '#22C55E'); }
+      coverInp.value = '';
     });
   }
   var logoInp = G('wk-profile-photo-input'); if (logoInp) {
     logoInp.addEventListener('change', async function (e) {
-      var f = e.target.files[0]; if (!f || !validImageType(f)) { toast('Solo JPG/PNG/WebP (máx 5MB)', '#EF4444'); return; }
+      var f = e.target.files[0]; if (!f || !validImageType(f)) { toast('Solo JPG/PNG/WebP (máx 5MB)', '#EF4444'); logoInp.value = ''; return; }
       toast('Optimizando y subiendo...', '#F59E0B');
       var optimizedFile = await processImageForUpload(f);
       var url = await uploadToImgBB(optimizedFile);
       if (url && CUR_WORKER) { CUR_WORKER.photo = url; saveDB(); renderWorkerProfile(); toast('Foto guardada en la nube', '#22C55E'); }
+      logoInp.value = '';
     });
   }
   var galInp = G('wk-gallery-input'); if (galInp) {
@@ -821,17 +783,10 @@ function setupWorkerPhotoUpload() {
         var f = files[i]; if (!validImageType(f)) continue;
         var optimizedFile = await processImageForUpload(f);
         var url = await uploadToImgBB(optimizedFile);
-        if (url && CUR_WORKER) { if (!CUR_WORKER.photos) CUR_WORKER.photos = []; if (CUR_WORKER.photos.length >= 20) { toast('Máximo 20 fotos', '#EF4444'); return; } CUR_WORKER.photos.push(url); saveDB(); renderWorkerGallery(); }
-      } toast('Fotos subidas', '#22C55E');
-    });
-  }
-  var svcInp = G('wk-sv-photo-input'); if (svcInp) {
-    svcInp.addEventListener('change', async function (e) {
-      var f = e.target.files[0]; if (!f || !validImageType(f)) return;
-      toast('Optimizando y subiendo...', '#F59E0B');
-      var optimizedFile = await processImageForUpload(f);
-      var url = await uploadToImgBB(optimizedFile);
-      if (url) { window._wkSvcPhoto = url; var pv = G('wk-sv-photo-preview'); if (pv) pv.innerHTML = '<img src="' + url + '" class="photo-preview" alt="Servicio"/>'; toast('Foto lista', '#22C55E'); }
+        if (url && CUR_WORKER) { if (!CUR_WORKER.photos) CUR_WORKER.photos = []; if (CUR_WORKER.photos.length >= 20) { toast('Máximo 20 fotos', '#EF4444'); galInp.value = ''; return; } CUR_WORKER.photos.push(url); saveDB(); renderWorkerGallery(); }
+      }
+      galInp.value = '';
+      toast('Fotos subidas', '#22C55E');
     });
   }
 }
