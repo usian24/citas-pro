@@ -673,6 +673,10 @@ async function forceCloudSync() {
           var cloudBiz = await fetchBizFromCloud(bizId);
           if (cloudBiz) {
             syncBizToLocal(cloudBiz);
+            if (DB.currentWorker) {
+              var freshWk = (cloudBiz.workers || []).find(function (w) { return String(w.id) === String(DB.currentWorker.workerId); });
+              if (freshWk) CUR_WORKER = freshWk;
+            }
             saveDB();
             if (DB.currentBiz && typeof initBizPanel === 'function') initBizPanel();
             if (DB.currentWorker && typeof initWorkerPanel === 'function') initWorkerPanel();

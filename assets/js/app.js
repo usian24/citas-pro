@@ -274,6 +274,10 @@ function syncBizToLocal(cloudData) {
     DB.businesses.push(cloudData);
   }
   CUR = cloudData;
+  if (typeof CUR_WORKER !== 'undefined' && CUR_WORKER && DB && DB.currentWorker && String(cloudData.id) === String(DB.currentWorker.bizId)) {
+    const freshWorker = (cloudData.workers || []).find(w => String(w.id) === String(DB.currentWorker.workerId));
+    if (freshWorker) CUR_WORKER = freshWorker;
+  }
 }
 
 /* ══════════════════════════

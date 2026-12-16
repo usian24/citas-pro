@@ -293,14 +293,22 @@ router.post('/send-email', optionalAuth, async (req, res) => {
   }
 
   try {
-    await resend.emails.send({
+    const sendResult = await resend.emails.send({
       from: 'Citas Pro <reservas@citasproonline.com>',
       to: [to],
       subject: template.subject,
       html: template.html
     });
 
-    return res.status(200).json({ ok: true, message: 'Email enviado correctamente' });
+    if (sendResult && sendResult.error) {
+      console.error('[RESEND ERROR]', sendResult.error);
+      return res.status(sendResult.error.statusCode || 500).json({
+        ok: false,
+        error: sendResult.error.message || 'Error enviando correo con Resend'
+      });
+    }
+
+    return res.status(200).json({ ok: true, id: sendResult && sendResult.data ? sendResult.data.id : undefined, message: 'Email enviado correctamente' });
   } catch (error) {
     console.error('Error Resend:', error);
     return res.status(500).json({ ok: false, error: error.message });
