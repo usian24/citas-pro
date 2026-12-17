@@ -223,6 +223,12 @@
       return;
     }
 
+    if (state.error) {
+      dd.innerHTML = '<div class="dir-drop-empty">' + esc(state.error) + '</div>';
+      dd.classList.add('on');
+      return;
+    }
+
     if (!matches.length) {
       dd.innerHTML = '<div class="dir-drop-empty">No encontramos locales con membresía activa que coincidan con tu búsqueda.</div>';
       dd.classList.add('on');
@@ -283,7 +289,7 @@
       }
     } catch (e) {
       state.loaded = true;
-      state.error = 'Mapa activo en espera de conexión';
+      state.error = 'No se pudo conectar con /api/public-directory. Si estás en local, reinicia "node server.js".';
       renderAll();
     }
   }
