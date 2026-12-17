@@ -1327,15 +1327,14 @@ function renderBizMiniSite(biz) {
     }
   }
 
-  // Ubicación Google Maps + WhatsApp
+  // Ubicación en mapa estilo web (Leaflet + Pin Booksy) + WhatsApp
   var fullAddr = [biz.addr, biz.city].filter(Boolean).join(', ');
   var mapQuery = fullAddr || (biz.name + (biz.country ? ', ' + biz.country : ''));
   T('bp-loc-addr', fullAddr || (biz.name || 'Dirección disponible al confirmar'));
-  T('bp-loc-note', 'Consulta la ubicación exacta del local en tiempo real y abre indicaciones directas desde Google Maps.');
+  T('bp-loc-note', 'Explora la ubicación del local directamente en el mapa interactivo o abre la ruta en Google Maps.');
   var mapLink = G('bp-loc-map-link');
   if (mapLink) mapLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery);
-  var mapFrame = G('bp-map-frame');
-  if (mapFrame) mapFrame.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(mapQuery) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
+  renderBpLeafletMap(biz, fullAddr);
 
   var waLink = G('bp-loc-wa-link');
   if (waLink) {
@@ -1397,5 +1396,108 @@ function renderBizShopPreview(biz) {
     .catch(function () {
       sec.style.display = 'none';
     });
+}
+
+function _bpResolveCoords(biz) {
+  var lat = parseFloat(biz && biz.lat);
+  var lng = parseFloat(biz && biz.lng);
+  if (!Number.isNaN(lat) && !Number.isNaN(lng) && (lat !== 0 || lng !== 0)) {
+    return [lat, lng];
+  }
+  var CITIES = {
+    huanuco: [-9.9306, -76.2422], lima: [-12.0464, -77.0428], arequipa: [-16.4090, -71.5375],
+    cusco: [-13.5319, -71.9675], trujillo: [-8.1116, -79.0287], madrid: [40.4168, -3.7038],
+    barcelona: [41.3874, 2.1686], valencia: [39.4699, -0.3763], sevilla: [37.3891, -5.9845],
+    bogota: [4.7110, -74.0721], medellin: [6.2442, -75.5812], ciudaddemexico: [19.4326, -99.1332],
+    cdmx: [19.4326, -99.1332], monterrey: [25.6866, -100.3161], buenosaires: [-34.6037, -58.3816],
+    santiago: [-33.4489, -70.6693], quito: [-0.1807, -78.4678], miami: [25.7617, -80.1918],
+    paris: [48.8566, 2.3522], london: [51.5072, -0.1276], saopaulo: [-23.5505, -46.6333]
+  };
+  var COUNTRIES = {
+    PE: [-9.9306, -76.2422], ES: [40.4168, -3.7038], MX: [19.4326, -99.1332], CO: [4.7110, -74.0721],
+    AR: [-34.6037, -58.3816], CL: [-33.4489, -70.6693], EC: [-0.1807, -78.4678], US: [40.7128, -74.0060],
+    BR: [-23.5505, -46.6333], FR: [48.8566, 2.3522], DE: [52.5200, 13.4050], PL: [52.2297, 21.0122],
+    PT: [38.7223, -9.1393], GB: [51.5072, -0.1276]
+  };
+  var normCity = String((biz && biz.city) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  var country = String((biz && biz.country) || 'PE').toUpperCase();
+  return CITIES[normCity] || COUNTRIES[country] || [-9.9306, -76.2422];
+}
+
+function renderBpLeafletMap(biz, fullAddr) {
+  var mapEl = G('bp-leaflet-map');
+  if (!mapEl || typeof window.L === 'undefined' || !biz) return;
+
+  var coords = _bpResolveCoords(biz);
+  if (window._bpLeafletMap && window._bpLeafletEl !== mapEl) {
+    try { window._bpLeafletMap.remove(); } catch (e) {}
+    window._bpLeafletMap = null;
+    window._bpLeafletLayer = null;
+  }
+
+  if (!window._bpLeafletMap) {
+    window._bpLeafletEl = mapEl;
+    window._bpLeafletMap = window.L.map(mapEl, {
+      center: coords,
+      zoom: 15,
+      zoomControl: false,
+      scrollWheelZoom: false
+    });
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(window._bpLeafletMap);
+    window._bpLeafletLayer = window.L.layerGroup().addTo(window._bpLeafletMap);
+  } else {
+    window._bpLeafletMap.setView(coords, 15, { animate: false });
+  }
+
+  window._bpLeafletCoords = coords;
+  window._bpLeafletLayer.clearLayers();
+
+  var rawThumb = sanitizeImageDataURL(biz.logo || biz.cover || '');
+  var thumbUrl = /^(https?:\/\/|\/assets\/|data:image\/)/i.test(rawThumb) ? rawThumb : '/assets/img/barber-hands.jpg';
+  var cityNice = biz.city ? String(biz.city).trim().replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }) : '';
+  var niceLoc = [cityNice, biz.country].filter(Boolean).join(', ') || fullAddr;
+  var pinHtml = '<div class="bp-pin-anchor">'
+    + '  <div class="bp-pin-drop">'
+    + '    <div class="bp-pin-drop-photo"><img src="' + san(thumbUrl) + '" alt="' + san(biz.name) + '"/></div>'
+    + '  </div>'
+    + '  <div class="bp-pin-tag">'
+    + '    <div class="bp-pin-tag-name">' + san(biz.name || 'Local') + '</div>'
+    + (niceLoc ? '    <div class="bp-pin-tag-loc">' + san(niceLoc) + '</div>' : '')
+    + '  </div>'
+    + '</div>';
+
+  var icon = window.L.divIcon({
+    className: 'bp-leaflet-pin-wrap',
+    html: pinHtml,
+    iconSize: [0, 0],
+    iconAnchor: [0, 0]
+  });
+  window.L.marker(coords, { icon: icon }).addTo(window._bpLeafletLayer);
+
+  var btnIn = G('bp-zoom-in');
+  var btnOut = G('bp-zoom-out');
+  var btnCtr = G('bp-zoom-center');
+  if (btnIn && !btnIn._bpBound) {
+    btnIn._bpBound = true;
+    btnIn.addEventListener('click', function () { if (window._bpLeafletMap) window._bpLeafletMap.zoomIn(); });
+  }
+  if (btnOut && !btnOut._bpBound) {
+    btnOut._bpBound = true;
+    btnOut.addEventListener('click', function () { if (window._bpLeafletMap) window._bpLeafletMap.zoomOut(); });
+  }
+  if (btnCtr && !btnCtr._bpBound) {
+    btnCtr._bpBound = true;
+    btnCtr.addEventListener('click', function () {
+      if (window._bpLeafletMap && window._bpLeafletCoords) {
+        window._bpLeafletMap.flyTo(window._bpLeafletCoords, 15, { duration: 0.6 });
+      }
+    });
+  }
+
+  setTimeout(function () { if (window._bpLeafletMap) window._bpLeafletMap.invalidateSize(); }, 250);
+  setTimeout(function () { if (window._bpLeafletMap) window._bpLeafletMap.invalidateSize(); }, 800);
 }
 window.renderBizMiniSite = renderBizMiniSite;

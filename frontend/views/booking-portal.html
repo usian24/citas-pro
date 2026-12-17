@@ -730,18 +730,123 @@
     display: block;
   }
 
-  /* Mapa en tiempo real */
+  /* Mapa en tiempo real estilo web (Leaflet + Pin Booksy) */
   .bp-map-box {
+    position: relative;
     width: 100%;
-    min-height: 340px;
-    border-radius: 6px;
+    height: 350px;
+    border: 1px solid var(--b);
+    border-radius: 5px;
     overflow: hidden;
+    background: var(--s);
   }
-  .bp-map-box iframe {
+  #bp-leaflet-map {
     width: 100%;
-    height: 340px;
-    border: 0;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+  }
+  #bp-leaflet-map .leaflet-tile-pane {
+    filter: saturate(0.45) contrast(1.04) brightness(1.01);
+  }
+  html[data-theme="dark"] #bp-leaflet-map .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(192deg) brightness(88%) contrast(106%) saturate(135%);
+  }
+  .bp-map-controls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 500;
+    display: flex;
+    gap: 6px;
+  }
+  .bp-zoom-btn {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 9px;
+    border-radius: 5px;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: rgba(255, 255, 255, 0.94);
+    color: #111827;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  html[data-theme="dark"] .bp-zoom-btn {
+    background: rgba(24, 24, 27, 0.94);
+    color: #F4F4F5;
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .bp-leaflet-pin-wrap {
+    background: transparent !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+  .bp-pin-anchor {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    transform: translate(-23px, -50px);
+  }
+  .bp-pin-drop {
+    width: 46px;
+    height: 46px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: #1D4ED8;
+    padding: 3px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.35);
+    border: 2px solid #FFFFFF;
+    flex-shrink: 0;
+  }
+  .bp-pin-drop-photo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    transform: rotate(45deg);
+    overflow: hidden;
+    background: #111827;
+  }
+  .bp-pin-drop-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     display: block;
+  }
+  .bp-pin-tag {
+    margin-left: 8px;
+    background: rgba(17, 24, 39, 0.92);
+    color: #FFFFFF;
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    white-space: nowrap;
+    max-width: 190px;
+  }
+  .bp-pin-tag-name {
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bp-pin-tag-loc {
+    font-size: 10.5px;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 520px) {
+    .bp-pin-tag {
+      max-width: 132px;
+      padding: 5px 8px;
+    }
   }
 
   .bp-footer-clean {
@@ -894,7 +999,12 @@
       </div>
     </div>
     <div class="bp-map-box">
-      <iframe id="bp-map-frame" title="Ubicación del negocio en Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div id="bp-leaflet-map" aria-label="Ubicación del local en el mapa"></div>
+      <div class="bp-map-controls">
+        <button type="button" class="bp-zoom-btn" id="bp-zoom-in" title="Acercar">+</button>
+        <button type="button" class="bp-zoom-btn" id="bp-zoom-out" title="Alejar">−</button>
+        <button type="button" class="bp-zoom-btn" id="bp-zoom-center" title="Centrar en el local">Centrar</button>
+      </div>
     </div>
   </div>
 </section>
