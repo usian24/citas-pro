@@ -1026,6 +1026,20 @@ function bpSummarizeHorario(horario) {
 function renderBizMiniSite(biz) {
   if (!biz) return;
 
+  var portalEl = G('s-booking-portal');
+  if (portalEl) {
+    var syncScrollState = function () {
+      var top = Math.max(window.scrollY || 0, portalEl.scrollTop || 0);
+      portalEl.classList.toggle('is-scrolled', top > 20);
+    };
+    if (!portalEl._bpScrollBound) {
+      portalEl._bpScrollBound = true;
+      window.addEventListener('scroll', syncScrollState, { passive: true });
+      portalEl.addEventListener('scroll', syncScrollState, { passive: true });
+    }
+    syncScrollState();
+  }
+
   T('bp-collab-title-biz', biz.name || 'Negocio');
   T('bp-footer-biz', biz.name || 'Negocio');
   var trustEl = G('bp-trust-line');

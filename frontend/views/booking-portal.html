@@ -9,13 +9,13 @@
     overflow-x: clip;
   }
 
-  /* Primera pantalla = Portal original limpio */
+  /* Primera pantalla = Portal original limpio + asomo sutil de la mini-web abajo */
   .bp-entry-screen {
     position: relative;
-    min-height: 100dvh;
+    min-height: calc(100dvh - 38px);
     display: flex;
     flex-direction: column;
-    padding-bottom: 36px;
+    padding-bottom: 14px;
   }
   .bp-float-btn {
     position: absolute;
@@ -56,7 +56,10 @@
     position: relative;
   }
   @media (min-width: 720px) {
-    #bp-cover { height: 400px; }
+    #bp-cover { height: 380px; }
+  }
+  @media (min-width: 720px) and (max-height: 820px) {
+    #bp-cover { height: 320px; }
   }
   .bp-cover-fade {
     position: absolute;
@@ -113,7 +116,11 @@
     display: flex;
     gap: 16px;
     justify-content: center;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
+  }
+  #bp-socials:empty {
+    display: none;
+    margin-bottom: 0;
   }
   .bp-entry-actions {
     width: 100%;
@@ -122,9 +129,21 @@
     flex-direction: column;
     gap: 12px;
   }
+  @keyframes bpCueJump {
+    0%, 56%, 100% { transform: translateY(0); }
+    68% { transform: translateY(-7px); }
+    78% { transform: translateY(1px); }
+    86% { transform: translateY(-3px); }
+  }
+  @keyframes bpWebPeekJump {
+    0%, 56%, 100% { transform: translateY(0); }
+    68% { transform: translateY(-14px); }
+    78% { transform: translateY(0); }
+    86% { transform: translateY(-5px); }
+  }
   .bp-scroll-cue {
     margin-top: auto;
-    padding-top: 28px;
+    padding: 20px 12px 10px;
     background: none;
     border: none;
     color: var(--muted);
@@ -138,6 +157,25 @@
     gap: 6px;
   }
   .bp-scroll-cue:hover { color: var(--text); }
+  #s-booking-portal:not(.is-scrolled) .bp-scroll-cue {
+    animation: bpCueJump 2.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    will-change: transform;
+  }
+  #s-booking-portal:not(.is-scrolled) .bp-miniweb-flow {
+    animation: bpWebPeekJump 2.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    will-change: transform;
+  }
+  #s-booking-portal:not(.is-scrolled) #bp-miniweb-start {
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.16);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #s-booking-portal:not(.is-scrolled) .bp-scroll-cue,
+    #s-booking-portal:not(.is-scrolled) .bp-miniweb-flow {
+      animation: none;
+    }
+  }
 
   /* ── MINI-WEB EDITORIAL AL HACER SCROLL (estilo index.html, cero cards anidadas) ── */
   .bp-container {
@@ -212,8 +250,7 @@
     gap: 20px;
     max-width: 720px;
     margin: 0 auto;
-    padding-top: 26px;
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    padding-top: 14px;
   }
   @media (min-width: 640px) {
     .bp-metrics-row { grid-template-columns: repeat(4, 1fr); }
@@ -756,6 +793,7 @@
 <!-- ══════════════════════════════════════════════════
      2. AL HACER SCROLL: MINI-WEB EDITORIAL AI BOOKING × NEGOCIO
      ══════════════════════════════════════════════════ -->
+<div id="bp-miniweb-flow" class="bp-miniweb-flow">
 <section id="bp-miniweb-start" class="bp-collab-hero">
   <img id="bp-hero-bg-img" class="bp-collab-bg" src="/assets/img/hero-bg.jpg" alt="Experiencia del negocio" loading="lazy">
   <div class="bp-collab-scrim"></div>
@@ -872,6 +910,7 @@
     </div>
   </div>
 </footer>
+</div>
 
 <!-- VENTANA FLOTANTE DE DETALLE (SERVICIO O PERFIL DE ESPECIALISTA) -->
 <div class="ov" id="ov-bp-detail" onclick="if(event.target===this && typeof bpCloseDetail==='function') bpCloseDetail()">
