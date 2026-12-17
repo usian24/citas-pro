@@ -1,143 +1,107 @@
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Citas Pro | Sobre Nosotros</title>
-    
-    <script>
-        if (localStorage.theme === 'dark') {
-            document.documentElement.classList.add('dark')
-        } else {
-            document.documentElement.classList.remove('dark')
-        }
-    </script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { darkMode: 'class' }
-    </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
-    <style>
-        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-        ::-webkit-scrollbar { width: 0px; }
-        .blur-nav { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-        .about-img { background-image: url('assets/img/about-us.jpg'); background-size: cover; background-position: center; background-attachment: fixed; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FAFAF8">
+  <title>Sobre Nosotros | AI Booking</title>
+  <meta name="description" content="Conoce la historia y filosofía detrás de AI Booking (AIB): tecnología práctica y sin fricción para negocios reales.">
+  <link rel="canonical" href="https://citasproonline.com/nosotros">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/aib-icon.svg">
+  <link rel="apple-touch-icon" href="/assets/img/aib-icon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Booking">
+  <meta property="og:title" content="Sobre Nosotros | AI Booking">
+  <meta property="og:description" content="Herramientas pensadas para gente de oficio que vive de su tiempo y de su local.">
+  <meta property="og:image" content="https://citasproonline.com/assets/img/og-aibooking.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://citasproonline.com/assets/img/og-aibooking.jpg">
+
+  <script>
+    try {
+      var isDark = localStorage.getItem('aib_theme') === 'dark' || localStorage.theme === 'dark';
+      if (isDark) { document.documentElement.classList.add('dark'); document.documentElement.setAttribute('data-theme', 'dark'); }
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/web-editorial.css?v=3">
+  <style>
+    .ab-hero { padding: clamp(36px, 6vw, 72px) 0 0; }
+    .ab-banner { aspect-ratio: 16 / 9; max-height: 480px; width: 100%; margin-top: 28px; }
+    .ab-pillars { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 40px; }
+    @media (min-width: 768px) { .ab-pillars { grid-template-columns: repeat(3, 1fr); } }
+  </style>
 </head>
-<body class="bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50 transition-colors duration-300 selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
+<body class="aib-body">
 
-    <!-- NAVBAR TIPO APPLE -->
-    <nav class="sticky top-0 w-full z-50 bg-white/70 dark:bg-zinc-950/70 blur-nav border-b border-zinc-200/50 dark:border-zinc-800/50 transition-all">
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-            <a href="index" class="font-black tracking-tighter text-xl flex items-center gap-2 hover:opacity-70 transition">
-                <img src="assets/img/procitas-logo.svg" alt="Citas Pro" class="w-8 h-8 dark:invert">
-                CITAS PRO
-            </a>
-            <div class="hidden lg:flex items-center gap-8 font-medium text-sm text-zinc-500 dark:text-zinc-400">
-                <a href="index.html#audiencia" class="hover:text-black dark:hover:text-white transition">Inicio</a>
-                <a href="nosotros" class="text-black dark:text-white transition">Nosotros</a>
-                <a href="index.html#precios" class="hover:text-black dark:hover:text-white transition">Precios</a>
-            </div>
-            <div class="flex items-center gap-4">
-                <button id="theme-toggle" class="p-2 text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white transition rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800">
-                    <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"></path></svg>
-                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                </button>
-                <a href="/app" class="bg-black text-white dark:bg-white dark:text-black px-5 py-2 rounded-full text-sm font-semibold hover:scale-105 transition-transform shadow-md">Entrar</a>
-            </div>
-        </div>
-    </nav>
+  <div id="aib-header-mount"></div>
 
-    <!-- HEADER / HERO -->
-    <section class="relative h-[70vh] min-h-[500px] w-full flex items-center justify-center">
-        <div class="absolute inset-0 about-img z-0"></div>
-        <div class="absolute inset-0 bg-black/60 z-0"></div>
-        
-        <div class="relative z-10 text-center px-6 max-w-4xl mx-auto flex flex-col items-center">
-            <h1 class="text-5xl md:text-7xl font-black text-white tracking-tighter leading-tight mb-6 drop-shadow-2xl">
-                Venimos de lo rústico.<br>Pensamos en grande.
-            </h1>
-            <p class="text-xl md:text-2xl text-zinc-200 font-medium drop-shadow-md">
-                No somos ejecutivos de traje que nunca han pisado un local. Somos gente de trabajo haciendo herramientas para gente de trabajo.
-            </p>
+  <main>
+    <header class="ab-hero">
+      <div class="aib-container">
+        <div style="max-width:780px">
+          <span class="aib-eyebrow">Nuestra historia · AI Booking</span>
+          <h1 class="aib-h1" style="margin-top:10px">Venimos de lo rústico.<br>Pensamos en grande.</h1>
+          <p class="aib-lead" style="margin-top:16px">
+            No somos ejecutivos de traje que nunca han pisado un local. Somos gente de trabajo haciendo herramientas rápidas y claras para quienes viven de su arte.
+          </p>
         </div>
+        <div class="aib-media-frame ab-banner">
+          <img src="/assets/img/about-us.jpg" alt="Equipo y fundadores de AI Booking" loading="eager">
+        </div>
+      </div>
+    </header>
+
+    <section class="aib-section">
+      <div class="aib-container aib-legal-article" style="max-width:860px">
+        <h2 style="margin-top:0">El problema de siempre</h2>
+        <p>
+          Todo empezó viendo cómo se pierde el tiempo y dinero en los locales. Estás cortando el pelo, haciendo unas uñas o en medio de una sesión y suena el teléfono. Lo atiende uno, pierde el ritmo y la libreta de papel acaba llena de tachones y horarios cruzados.
+        </p>
+
+        <h2>Menos software corporativo, más calle</h2>
+        <p>
+          Todo lo que había en el mercado era lento, recargado o cobraba comisiones abusivas por reserva. Queríamos algo que funcionara como un reloj pero se sintiera natural desde el primer minuto. Así evolucionó Citas Pro hacia <strong>AI Booking (AIB)</strong>: una plataforma liviana que hasta el miembro más nuevo de tu equipo domina en minutos.
+        </p>
+
+        <h2>La filosofía</h2>
+        <p>
+          La tecnología no debe robarte el tiempo, debe devolvértelo. Queremos que mires tu pantalla al empezar el día y sepas exactamente qué turnos tienes, cuánto facturaste y qué necesita tu local, sabiendo que tu agenda sigue trabajando incluso mientras descansas.
+        </p>
+
+        <div class="ab-pillars">
+          <div class="aib-card" style="padding:24px">
+            <span class="aib-eyebrow">01</span>
+            <h3 style="margin:8px 0 6px;font-size:17px;font-weight:700">Cero comisiones ocultas</h3>
+            <p style="margin:0;font-size:14px;color:var(--aib-muted)">Tu suscripción es fija. Cada cita que entra es 100% tuya.</p>
+          </div>
+          <div class="aib-card" style="padding:24px">
+            <span class="aib-eyebrow">02</span>
+            <h3 style="margin:8px 0 6px;font-size:17px;font-weight:700">Control real del dueño</h3>
+            <p style="margin:0;font-size:14px;color:var(--aib-muted)">Servicios, precios, caja y equipo administrados desde un lugar.</p>
+          </div>
+          <div class="aib-card" style="padding:24px">
+            <span class="aib-eyebrow">03</span>
+            <h3 style="margin:8px 0 6px;font-size:17px;font-weight:700">Hecho para móvil</h3>
+            <p style="margin:0;font-size:14px;color:var(--aib-muted)">Diseñado para que funcione fluido en cualquier teléfono o tablet.</p>
+          </div>
+        </div>
+
+        <div class="aib-card" style="margin-top:44px;padding:clamp(28px,5vw,48px);text-align:center">
+          <h3 style="margin:0 0 10px;font-size:clamp(1.4rem,2.8vw,2rem);font-weight:800">Estamos aquí para quedarnos</h3>
+          <p class="aib-lead" style="margin:0 auto 24px;max-width:520px">
+            Olvida el papel y haz que tu negocio se vea a la altura de tu trabajo ante cada cliente.
+          </p>
+          <a href="/app" class="aib-btn-primary lg">Probar AI Booking gratis</a>
+        </div>
+      </div>
     </section>
+  </main>
 
-    <!-- HISTORIA -->
-    <main class="py-32 bg-white dark:bg-zinc-950 transition-colors duration-300">
-        <div class="max-w-4xl mx-auto px-6 space-y-16">
-            
-            <div class="space-y-6">
-                <h2 class="text-4xl font-black tracking-tight">El problema de siempre</h2>
-                <p class="text-xl text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                    Todo empezó viendo cómo se pierde el tiempo y la plata en los locales. Estás cortando el pelo, haciendo unas uñas o en medio de un tatuaje y suena el teléfono. Lo agarras, pierdes el ritmo, tu cliente se enfría y al final resulta que la persona que llamó quería una cita para la otra semana. O peor, la libreta de papel se llena de tachones, nadie entiende la letra y terminas con dos clientes a la misma hora. Un desastre total.
-                </p>
-            </div>
+  <div id="aib-footer-mount"></div>
 
-            <div class="space-y-6">
-                <h2 class="text-4xl font-black tracking-tight">Menos software corporativo, más calle</h2>
-                <p class="text-xl text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                    Buscamos soluciones y todo lo que había en el mercado era feo, lento o te cobraba comisiones altísimas por cada reserva. Queríamos algo que funcionara como un reloj suizo pero que se sintiera como en casa. Algo fino, rápido y, sobre todo, fácil de usar. Así nació Citas Pro. No quisimos hacer una nave espacial que nadie sabe pilotar; hicimos una herramienta que hasta el trabajador más nuevo domina en 5 minutos.
-                </p>
-            </div>
-
-            <div class="space-y-6">
-                <h2 class="text-4xl font-black tracking-tight">La filosofía</h2>
-                <p class="text-xl text-zinc-500 dark:text-zinc-400 leading-relaxed font-medium">
-                    Creemos firmemente que la tecnología no debe robarte el tiempo, debe dártelo. Queremos que llegues a tu local, mires tu pantalla y sepas exactamente cómo va a ser tu día y cuánta plata vas a hacer. Queremos darles independencia a tus trabajadores para que no tengan que preguntarte todo. Y sobre todo, queremos que cuando cierres la puerta de tu local por la noche, realmente descanses, sabiendo que tu agenda se sigue llenando sola de madrugada.
-                </p>
-            </div>
-
-            <div class="bg-zinc-50 dark:bg-zinc-900 p-10 rounded-[2.5rem] border border-zinc-200 dark:border-zinc-800 mt-20 text-center">
-                <h3 class="text-3xl font-black mb-4">Estamos aquí para quedarnos</h3>
-                <p class="text-xl text-zinc-500 dark:text-zinc-400 mb-8 font-medium">Únete a la nueva era. Olvida el papel y haz que tu negocio luzca profesional ante tus clientes.</p>
-                <a href="/app" class="inline-block bg-black text-white dark:bg-white dark:text-black font-bold py-4 px-10 rounded-full hover:scale-105 transition-transform text-lg shadow-xl">
-                    Prueba Citas Pro Gratis
-                </a>
-            </div>
-
-        </div>
-    </main>
-
-    <!-- FOOTER LIMPIO -->
-    <footer class="bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-900 pt-16 pb-12 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-10 border-b border-zinc-100 dark:border-zinc-900 pb-12 mb-8">
-                <div class="flex items-center gap-2 font-black text-2xl tracking-tighter text-black dark:text-white">
-                    <img src="assets/img/procitas-logo.svg" alt="Citas Pro" class="w-8 h-8 opacity-80 grayscale dark:invert">
-                    CITAS PRO
-                </div>
-                <div class="flex flex-wrap justify-center gap-8 text-base font-semibold text-zinc-500 dark:text-zinc-400">
-                    <a href="privacidad" class="hover:text-black dark:hover:text-white transition">Privacidad</a>
-                    <a href="terminos" class="hover:text-black dark:hover:text-white transition">Términos</a>
-                    <a href="reembolsos" class="hover:text-black dark:hover:text-white transition">Reembolsos</a>
-                    <a href="nosotros" class="text-black dark:text-white transition">Nosotros</a>
-                </div>
-            </div>
-            <div class="text-center text-sm font-medium text-zinc-400 dark:text-zinc-500">
-                <p>© 2026 Citas Pro. Hacemos que funcione.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const darkIcon = document.getElementById('theme-toggle-dark-icon');
-        const lightIcon = document.getElementById('theme-toggle-light-icon');
-        function updateIcon() {
-            if (document.documentElement.classList.contains('dark')) {
-                darkIcon.classList.add('hidden'); lightIcon.classList.remove('hidden');
-            } else {
-                lightIcon.classList.add('hidden'); darkIcon.classList.remove('hidden');
-            }
-        }
-        updateIcon();
-        themeToggleBtn.addEventListener('click', function() {
-            document.documentElement.classList.toggle('dark');
-            localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-            updateIcon();
-        });
-    </script>
+  <script src="/assets/js/web-shell.js?v=3"></script>
 </body>
 </html>

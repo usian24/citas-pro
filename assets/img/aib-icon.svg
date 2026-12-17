@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="AIB">
+  <rect width="64" height="64" rx="16" fill="#111113"/>
+  <rect x="5.5" y="11" width="53" height="42" rx="10" stroke="#FFFFFF" stroke-width="2.8"/>
+  <text x="32" y="38.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="21" font-weight="800" letter-spacing="-0.6">AIB</text>
+</svg>

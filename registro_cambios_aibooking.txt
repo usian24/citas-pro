@@ -1,0 +1,45 @@
+====================================================================
+REGISTRO DE CAMBIOS — REBRANDING Y REDISEÑO WEB A AI BOOKING (AIB)
+Fecha: 2026-12-16
+====================================================================
+
+1. IDENTIDAD VISUAL Y MARCA (Citas Pro -> AI Booking / AIB)
+- assets/img/aib-logo.svg:
+  Nuevo logotipo vectorial limpio "[AI] booking" inspirado en el isotipo enviado, adaptable a modo claro y oscuro.
+- assets/img/aib-icon.svg:
+  Nuevo isotipo / favicon "AIB" para pestañas del navegador e iconos de dispositivo.
+- assets/img/og-aibooking.jpg:
+  Nueva imagen Open Graph (vista previa al compartir enlaces en WhatsApp, redes y buscadores) con la marca AI Booking.
+
+2. IMÁGENES EDITORIALES CREADAS Y ACTUALIZADAS
+- assets/img/aib-hero.jpg:
+  Fotografía editorial luminosa minimalista (sin exceso de brillos ni overlays pesados) para la portada principal.
+- assets/img/aib-mockup.jpg:
+  Nuevo mockup editorial del sistema AI Booking en español sobre superficie natural (reemplaza mockup antiguo en inglés).
+
+3. ARQUITECTURA COMPARTIDA (HEADER, FOOTER, TEMA Y RESPONSIVE)
+- assets/css/web-editorial.css:
+  Sistema arquitectónico inspirado en whoiselijah.com (alabastro #F4F3F0, arena #EAE7E0, carbón #252420, geometría limpia 2px sin burbujas, header transparente sobre portada y sólido al hacer scroll), mobile-first real en Android, iOS, tablet y laptop.
+- index.html:
+  Rediseño completo estilo campaña full-bleed (whoiselijah.com) con título principal "AI BOOKING" con escena/movimiento animado dentro de las letras, barra lateral de progreso por sección, precios dinámicos (config-pais.js) y SEO/OG completo.
+- assets/js/web-shell.js:
+  Header y Footer compartidos idénticamente en las 7 páginas públicas, botón de cambio de tema sincronizado y menú móvil tipo drawer.
+
+4. PÁGINAS PÚBLICAS ACTUALIZADAS (REBRAND + SEO + OG + RESPONSIVE)
+- index.html: Rebranding a AI Booking, diseño editorial nuevo, metadatos SEO/OG/favicon y preservación de precios dinámicos por país (config-pais.js).
+- tienda.html: Integración de header/footer compartidos, metadatos SEO/favicon y preservación total del catálogo y carrito (cliente-tienda.js).
+- para-quien.html: Rediseño editorial alternado por industria, SEO/OG/favicon y marca AI Booking.
+- nosotros.html: Rediseño editorial de historia y pilares, SEO/OG/favicon y marca AI Booking.
+- privacidad.html: Rediseño editorial legal, SEO/OG/favicon y actualización a AI Booking (AIB).
+- reembolsos.html: Rediseño editorial legal, SEO/OG/favicon y actualización a AI Booking (AIB).
+- terminos.html: Rediseño editorial legal, SEO/OG/favicon y actualización a AI Booking (AIB).
+
+- app.html:
+  Actualizado el loader (#s-global-loader) y el portal/login (#s-portal) con el nuevo logo [AI] booking, metadatos SEO/favicon AIB, radios sobrios (6px-10px) y fondo dinámico según tema (aib-hero.jpg en modo claro y salon-bg.jpg en modo oscuro).
+- server.js:
+  Rutas limpias equivalentes a Vercel (/app, /tienda, /nosotros, /para-quien, /privacidad, /reembolsos, /terminos) para que la navegación local funcione igual que en producción.
+
+5. SKILL INTERNA DEL PROYECTO
+- .agent/skills/ai-booking-web/SKILL.md:
+  Reglas editoriales, SEO y de marca registradas para mantener consistencia en futuras actualizaciones de la web pública.
+====================================================================

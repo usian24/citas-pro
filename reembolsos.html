@@ -1,134 +1,85 @@
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Citas Pro | Política de Reembolsos</title>
-    
-    <script>
-        if (localStorage.theme === 'dark') {
-            document.documentElement.classList.add('dark')
-        } else {
-            document.documentElement.classList.remove('dark')
-        }
-    </script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { darkMode: 'class' }
-    </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
-    <style>
-        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-        ::-webkit-scrollbar { width: 0px; }
-        .blur-nav { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-        .header-bg { background-image: url('assets/img/support.jpg'); background-size: cover; background-position: center; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FAFAF8">
+  <title>Política de Reembolsos | AI Booking</title>
+  <meta name="description" content="Política clara de pruebas gratuitas, cancelaciones y reembolsos de AI Booking (AIB).">
+  <link rel="canonical" href="https://citasproonline.com/reembolsos">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/aib-icon.svg">
+  <link rel="apple-touch-icon" href="/assets/img/aib-icon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI Booking">
+  <meta property="og:title" content="Política de Reembolsos | AI Booking">
+  <meta property="og:description" content="Reglas claras y justas sobre pruebas gratuitas, cancelaciones y devoluciones en AI Booking.">
+  <meta property="og:image" content="https://citasproonline.com/assets/img/og-aibooking.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://citasproonline.com/assets/img/og-aibooking.jpg">
+
+  <script>
+    try {
+      var isDark = localStorage.getItem('aib_theme') === 'dark' || localStorage.theme === 'dark';
+      if (isDark) { document.documentElement.classList.add('dark'); document.documentElement.setAttribute('data-theme', 'dark'); }
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/web-editorial.css?v=3">
 </head>
-<body class="bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50 transition-colors duration-300 selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black">
+<body class="aib-body">
 
-    <!-- NAVBAR TIPO APPLE -->
-    <nav class="sticky top-0 w-full z-50 bg-white/70 dark:bg-zinc-950/70 blur-nav border-b border-zinc-200/50 dark:border-zinc-800/50 transition-all">
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-            <a href="index" class="font-black tracking-tighter text-xl flex items-center gap-2 hover:opacity-70 transition">
-                <img src="assets/img/procitas-logo.svg" alt="Citas Pro" class="w-8 h-8 dark:invert">
-                CITAS PRO
-            </a>
-            <div class="hidden lg:flex items-center gap-8 font-medium text-sm text-zinc-500 dark:text-zinc-400">
-                <a href="index.html#audiencia" class="hover:text-black dark:hover:text-white transition">Inicio</a>
-                <a href="nosotros" class="hover:text-black dark:hover:text-white transition">Nosotros</a>
-                <a href="index.html#precios" class="hover:text-black dark:hover:text-white transition">Precios</a>
-            </div>
-            <div class="flex items-center gap-4">
-                <button id="theme-toggle" class="p-2 text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white transition rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800">
-                    <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"></path></svg>
-                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                </button>
-                <a href="/app" class="bg-black text-white dark:bg-white dark:text-black px-5 py-2 rounded-full text-sm font-semibold hover:scale-105 transition-transform shadow-md">Entrar</a>
-            </div>
-        </div>
-    </nav>
+  <div id="aib-header-mount"></div>
 
-    <header class="relative py-32 border-b border-zinc-200 dark:border-zinc-800">
-        <div class="absolute inset-0 header-bg z-0 opacity-20 dark:opacity-40"></div>
-        <div class="absolute inset-0 bg-white/80 dark:bg-zinc-950/80 z-0"></div>
-        <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
-            <h1 class="text-5xl md:text-7xl font-black tracking-tighter mb-6">Política de Reembolsos</h1>
-            <p class="text-xl text-zinc-500 dark:text-zinc-400 font-medium">Justicia. Si no lo usas, no estás atado.</p>
-        </div>
+  <main>
+    <header style="padding:clamp(44px,7vw,80px) 0 clamp(28px,4vw,44px);border-bottom:1px solid var(--aib-border);background:var(--aib-surface)">
+      <div class="aib-container aib-legal-article">
+        <span class="aib-eyebrow">Legal · AI Booking</span>
+        <h1 class="aib-h1" style="margin-top:10px">Política de Reembolsos</h1>
+        <p class="aib-lead" style="margin-top:14px">Reglas justas y transparentes. Si no encaja contigo, no estás atado.</p>
+      </div>
     </header>
 
-    <main class="max-w-3xl mx-auto px-6 py-20 space-y-12">
-        <div class="prose prose-lg dark:prose-invert prose-zinc max-w-none">
-            <p class="text-xl font-medium leading-relaxed">
-                Queremos que ames Citas Pro. Si estás aquí leyendo esto, probablemente haya habido un malentendido o el sistema simplemente no encajó con tu estilo de trabajo. No pasa nada, somos humanos y entendemos. Aquí tienes las reglas claras sobre cómo manejamos las cancelaciones y devoluciones.
-            </p>
+    <section class="aib-section">
+      <div class="aib-container">
+        <article class="aib-legal-article">
+          <p style="font-size:17px;color:var(--aib-ink)">
+            Queremos que disfrutes usar <strong>AI Booking (AIB)</strong>. Si el sistema no encajó con tu forma de trabajar o hubo algún inconveniente, aquí tienes las reglas claras sobre cancelaciones y devoluciones.
+          </p>
 
-            <h2 class="text-3xl font-black tracking-tight mt-12 mb-4">1. El Mes de Prueba (Cero Riesgo)</h2>
-            <p>
-                Todos los usuarios nuevos tienen derecho a un mes gratis. Durante este tiempo no se te cobrará nada. Si cancelas antes de que termine tu periodo de prueba, jamás verás un cobro nuestro en tu tarjeta. Así de transparente.
-            </p>
+          <h2>1. Periodo de prueba (cero riesgo)</h2>
+          <p>
+            Todas las cuentas nuevas disponen de un periodo de prueba gratuito para evaluar la plataforma completa antes de realizar cualquier pago. Si decides no continuar antes de finalizar la prueba, no se te realizará ningún cobro.
+          </p>
 
-            <h2 class="text-3xl font-black tracking-tight mt-12 mb-4">2. Suscripciones Mensuales</h2>
-            <p>
-                Citas Pro funciona como un servicio que pagas por adelantado cada mes. Si pagas el día 1, tienes servicio hasta el día 30. <strong>No hacemos reembolsos por meses parciales</strong>. Si cancelas tu cuenta el día 15, no te devolvemos la mitad del dinero, pero tu sistema seguirá funcionando a tope hasta el día 30.
-            </p>
+          <h2>2. Suscripciones mensuales</h2>
+          <p>
+            El plan mensual se abona por adelantado para el periodo contratado. <strong>No realizamos reembolsos parciales por días no utilizados</strong>; si cancelas a mitad de mes, conservarás acceso completo hasta finalizar el ciclo ya pagado.
+          </p>
 
-            <h2 class="text-3xl font-black tracking-tight mt-12 mb-4">3. Planes Trimestrales y Anuales</h2>
-            <p>
-                Sabemos que estos planes requieren más compromiso. Si pagaste un plan Anual o Trimestral y a la primera semana te arrepientes porque el sistema no era lo que esperabas, contáctanos dentro de los primeros <strong>7 días hábiles</strong> posteriores al cobro. Revisaremos tu caso y, si todo cuadra, te haremos un reembolso (descontando comisiones bancarias). Después de los 7 días, ya no hay devoluciones, pero el servicio se mantendrá activo hasta que termine tu periodo.
-            </p>
+          <h2>3. Planes trimestrales y anuales</h2>
+          <p>
+            Si contrataste un plan Trimestral o Anual y dentro de los primeros <strong>7 días hábiles</strong> posteriores al cobro notas que no se adapta a tu negocio, escríbenos. Evaluaremos tu caso y procesaremos el reembolso correspondiente (descontando comisiones de pasarela si aplican).
+          </p>
 
-            <h2 class="text-3xl font-black tracking-tight mt-12 mb-4">4. Fallos Técnicos Demostrados</h2>
-            <p>
-                Si Citas Pro falla de forma catastrófica (ejemplo: el sistema se cae por días completos y no te permite trabajar) y la culpa es 100% nuestra, asimilaremos el golpe. En casos de caídas masivas demostrables, ofreceremos compensaciones en días gratis o reembolsos parciales según la gravedad.
-            </p>
+          <h2>4. Fallos técnicos demostrados</h2>
+          <p>
+            Si ocurriera una interrupción grave y prolongada atribuible 100% a nuestra infraestructura que impida operar con normalidad, compensaremos con días adicionales de servicio o reembolso proporcional según corresponda.
+          </p>
 
-            <div class="mt-16 p-8 bg-zinc-50 dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 text-center">
-                <h3 class="text-2xl font-black mb-2">Hablemos para solucionarlo</h3>
-                <p class="text-zinc-500 dark:text-zinc-400 mb-6">Si crees que mereces un reembolso por una situación especial, tómate un café y escríbenos. Lo revisamos con sentido común.</p>
-                <a href="mailto:soporte@citasproonline.com" class="inline-block bg-black text-white dark:bg-white dark:text-black font-bold py-3 px-8 rounded-full hover:scale-105 transition-transform">soporte@citasproonline.com</a>
-            </div>
-        </div>
-    </main>
+          <div class="aib-card" style="margin-top:44px;padding:clamp(24px,4vw,36px);text-align:center">
+            <h3 style="margin:0 0 8px;font-size:20px;font-weight:800">¿Tienes un caso especial?</h3>
+            <p class="aib-lead" style="font-size:15px;margin-bottom:20px">Escríbenos y revisaremos tu solicitud con sentido común.</p>
+            <a href="mailto:soporte@citasproonline.com" class="aib-btn-primary">soporte@citasproonline.com</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
 
-    <footer class="bg-white dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-900 pt-16 pb-12 transition-colors duration-300">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-10 border-b border-zinc-100 dark:border-zinc-900 pb-12 mb-8">
-                <div class="flex items-center gap-2 font-black text-2xl tracking-tighter text-black dark:text-white">
-                    <img src="assets/img/procitas-logo.svg" alt="Citas Pro" class="w-8 h-8 opacity-80 grayscale dark:invert">
-                    CITAS PRO
-                </div>
-                <div class="flex flex-wrap justify-center gap-8 text-base font-semibold text-zinc-500 dark:text-zinc-400">
-                    <a href="privacidad" class="hover:text-black dark:hover:text-white transition">Privacidad</a>
-                    <a href="terminos" class="hover:text-black dark:hover:text-white transition">Términos</a>
-                    <a href="reembolsos" class="text-black dark:text-white transition">Reembolsos</a>
-                    <a href="nosotros" class="hover:text-black dark:hover:text-white transition">Nosotros</a>
-                </div>
-            </div>
-            <div class="text-center text-sm font-medium text-zinc-400 dark:text-zinc-500">
-                <p>© 2026 Citas Pro. Hacemos que funcione.</p>
-            </div>
-        </div>
-    </footer>
+  <div id="aib-footer-mount"></div>
 
-    <script>
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const darkIcon = document.getElementById('theme-toggle-dark-icon');
-        const lightIcon = document.getElementById('theme-toggle-light-icon');
-        function updateIcon() {
-            if (document.documentElement.classList.contains('dark')) {
-                darkIcon.classList.add('hidden'); lightIcon.classList.remove('hidden');
-            } else {
-                lightIcon.classList.add('hidden'); darkIcon.classList.remove('hidden');
-            }
-        }
-        updateIcon();
-        themeToggleBtn.addEventListener('click', function() {
-            document.documentElement.classList.toggle('dark');
-            localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-            updateIcon();
-        });
-    </script>
+  <script src="/assets/js/web-shell.js?v=3"></script>
 </body>
 </html>

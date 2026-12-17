@@ -36,12 +36,11 @@ apiApp.use((req, res, next) => {
   next();
 });
 
-// Rutas limpias (equivalentes a Vercel cleanUrls)
-apiApp.get('/app', (req, res) => {
-  res.sendFile(path.join(__dirname, 'app.html'));
-});
-apiApp.get('/tienda', (req, res) => {
-  res.sendFile(path.join(__dirname, 'tienda.html'));
+// Rutas limpias (equivalentes a Vercel cleanUrls / vercel.json)
+['app', 'tienda', 'nosotros', 'para-quien', 'privacidad', 'reembolsos', 'terminos'].forEach((page) => {
+  apiApp.get('/' + page, (req, res) => {
+    res.sendFile(path.join(__dirname, page + '.html'));
+  });
 });
 
 // Servir archivos estáticos de la carpeta (index.html, assets, frontend)

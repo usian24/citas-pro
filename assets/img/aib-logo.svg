@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 52" fill="none" role="img" aria-label="AI Booking">
+  <rect x="2" y="4" width="60" height="44" rx="10" stroke="currentColor" stroke-width="3.2"/>
+  <path d="M15.8 36L23.1 16H27.4L34.7 36H30.3L28.7 31.3H21.7L20.1 36H15.8ZM22.8 27.9H27.6L25.2 20.6L22.8 27.9Z" fill="currentColor"/>
+  <rect x="38.2" y="16" width="4.3" height="20" rx="0.8" fill="currentColor"/>
+  <text x="72" y="36" fill="currentColor" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="31" font-weight="800" letter-spacing="-1.1">booking</text>
+</svg>
