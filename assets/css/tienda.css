@@ -402,22 +402,34 @@ html[data-theme="dark"] .shop-topbar {
   font-weight: 700;
   color: var(--shop-ink);
   line-height: 1.3;
+  height: 2.6em;
+  min-height: 2.6em;
   margin-bottom: 4px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.p-price-wrap { margin-bottom: 8px; margin-top: auto; }
+.p-price-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  overflow: hidden;
+  min-height: 20px;
+  margin-bottom: 8px;
+  margin-top: auto;
+}
 .p-price-old {
   font-size: 10.5px;
   color: var(--shop-ink-2);
   text-decoration: line-through;
   font-weight: 500;
-  line-height: 1.1;
+  line-height: 1.2;
 }
 .p-price-new {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
   color: var(--shop-ink);
   line-height: 1.2;
@@ -444,6 +456,8 @@ html[data-theme="dark"] .star.on { color: #FBBF24; }
 .p-stock {
   font-size: 10px;
   font-weight: 600;
+  min-height: 14px;
+  line-height: 1.4;
   margin-bottom: 6px;
 }
 .p-stock.ok  { color: var(--shop-ink-2); }
@@ -794,18 +808,27 @@ html[data-theme="dark"] .cart-float {
   bottom: 84px;
   left: 50%;
   transform: translateX(-50%) translateY(16px);
-  background: #111318;
-  color: #FFFFFF;
-  padding: 9px 18px;
+  width: max-content;
+  max-width: min(380px, calc(100vw - 28px));
+  box-sizing: border-box;
+  background: rgba(17, 20, 28, 0.96);
+  backdrop-filter: blur(8px);
+  color: #F4F5F7;
+  padding: 10px 15px;
   border-radius: 5px;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
   opacity: 0;
   pointer-events: none;
   transition: all 0.25s ease;
   z-index: 300;
-  white-space: nowrap;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
 }
 #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 

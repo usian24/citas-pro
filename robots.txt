@@ -1,0 +1,32 @@
+# AI Booking (AIB) - https://citasproonline.com
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Motores de búsqueda e IAs generativas
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://citasproonline.com/sitemap.xml
+LLMs: https://citasproonline.com/llms.txt

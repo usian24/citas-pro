@@ -4,27 +4,141 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#FFFFFF">
-  <title>AI Booking | Reservas inteligentes para tu negocio</title>
-  <meta name="description" content="AI Booking (AIB): agenda online 24/7, gestión de equipo, reportes financieros y tienda online para barberías, salones, spas y clínicas.">
+  <title>AI Booking | Sistema de citas, control de stock y mini-web para tu negocio</title>
+  <meta name="description" content="Sistema de registro de citas 24/7, control de stock e inventario POS, caja diaria, comisiones de equipo, tienda online y mini página web con un solo link. Tus datos son 100% tuyos, 0% comisiones por cita, desde $15/mes con 30 días gratis.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://citasproonline.com/">
+  <link rel="alternate" hreflang="es" href="https://citasproonline.com/">
+  <link rel="alternate" hreflang="x-default" href="https://citasproonline.com/">
 
   <!-- Favicon & App Icons -->
   <link rel="icon" type="image/svg+xml" href="/assets/img/aib-icon.svg">
   <link rel="apple-touch-icon" href="/assets/img/aib-icon.svg">
+  <link rel="manifest" href="/manifest.json">
 
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="AI Booking">
-  <meta property="og:title" content="AI Booking | Reservas inteligentes para tu negocio">
-  <meta property="og:description" content="Agenda automática 24/7, equipo independiente, finanzas claras y tienda online.">
+  <meta property="og:title" content="AI Booking | Sistema de citas, stock y mini-web con un link">
+  <meta property="og:description" content="Agenda online 24/7, control de stock POS, comisiones de equipo, tienda online y tu propia mini-web con un enlace. Sin comisiones por reserva; 100% tus datos y tu marca.">
   <meta property="og:url" content="https://citasproonline.com/">
   <meta property="og:image" content="https://citasproonline.com/assets/img/og-aibooking.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="AI Booking | Reservas inteligentes para tu negocio">
-  <meta name="twitter:description" content="Agenda automática 24/7, equipo independiente y finanzas claras para tu negocio.">
+  <meta name="twitter:title" content="AI Booking | Sistema de citas, stock y mini-web para tu negocio">
+  <meta name="twitter:description" content="Registro de citas 24/7, control de stock POS, equipo y mini-web con un enlace. Sin comisiones por cita; 30 días gratis.">
   <meta name="twitter:image" content="https://citasproonline.com/assets/img/og-aibooking.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://citasproonline.com/#organization",
+        "name": "AI Booking",
+        "alternateName": "AIB",
+        "url": "https://citasproonline.com/",
+        "logo": "https://citasproonline.com/assets/img/aib-icon.svg",
+        "description": "Plataforma puente transparente para negocios basados en citas: mini página web propia con un enlace, agenda online 24/7, control de stock e inventario POS, finanzas y tienda online sin quedarse datos de clientes ni cobrar comisiones por reserva."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://citasproonline.com/#website",
+        "url": "https://citasproonline.com/",
+        "name": "AI Booking",
+        "inLanguage": "es",
+        "publisher": { "@id": "https://citasproonline.com/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://citasproonline.com/#software",
+        "name": "AI Booking (AIB)",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "Appointment Scheduling, POS Inventory & Mini-Website Builder",
+        "operatingSystem": "Web, Android, iOS",
+        "url": "https://citasproonline.com/app",
+        "inLanguage": "es",
+        "description": "Sistema accesible de registro de citas 24/7, control de stock e inventario POS con código de barras, caja diaria, comisiones por trabajador, fidelización y mini-página web propia con un solo link para barberías, salones, estudios de uñas, spas y clínicas.",
+        "publisher": { "@id": "https://citasproonline.com/#organization" },
+        "featureList": [
+          "Mini página web oficial del negocio con un solo enlace compartido",
+          "Registro y agenda de citas online 24/7 sin comisiones por reserva",
+          "Control de stock, inventario POS, código de barras EAN-13 y alertas de stock bajo",
+          "Caja diaria, reportes financieros, egresos y cálculo automático de comisiones por trabajador",
+          "Tienda online independiente por comercio con carrito y pedidos directos por WhatsApp",
+          "Tarjeta digital de fidelización y CRM de clientes 100% propiedad del negocio"
+        ],
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Plan Mensual (30 días de prueba gratis)",
+            "price": "15.00",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://citasproonline.com/app?plan=mensual&action=register"
+          },
+          {
+            "@type": "Offer",
+            "name": "Plan Trimestral",
+            "price": "45.00",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://citasproonline.com/app?plan=trimestral&action=register"
+          },
+          {
+            "@type": "Offer",
+            "name": "Plan Anual",
+            "price": "180.00",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "url": "https://citasproonline.com/app?plan=anual&action=register"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://citasproonline.com/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿AI Booking se queda con los datos de mis clientes o cobra comisión por cita?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. AI Booking funciona únicamente como puente tecnológico entre tu negocio y tus clientes. Toda tu base de clientes, citas, marca y ventas son 100% tuyos, y no cobramos ninguna comisión por reserva ni por pedido."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué incluye por un precio mensual bajo desde $15 USD?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Incluye 30 días de prueba gratis y acceso completo a tu mini-página web con un solo link, agenda online 24/7, control de stock e inventario con código de barras, caja diaria POS, cálculo de comisiones de equipo, tarjeta de fidelización CRM y tienda online propia."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo funciona la mini página web de mi negocio con un solo enlace?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Al crear tu cuenta obtienes un enlace único listo para compartir en Instagram o WhatsApp donde tus clientes ven tus servicios, especialistas, horarios, ubicación en Google Maps y tienda online, y reservan directo sin intermediarios."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Puedo controlar inventario, stock y caja desde la misma plataforma?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Desde el panel Tienda y Caja POS registras productos, stock, precios de compra y venta, descuentos por categoría, código de barras y recibes alertas cuando queda poco inventario."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <script>
     if (window.location.hash && (
@@ -575,6 +689,61 @@
     .el-plan.featured .el-plan-check {
       color: #7EB8FF;
     }
+
+    /* ── Preguntas frecuentes editoriales (SEO + IAs) ── */
+    .el-faq {
+      background: var(--aib-stone);
+      padding: clamp(56px, 7vw, 88px) 0;
+      border-top: 1px solid var(--aib-border);
+    }
+    .el-faq-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    @media (min-width: 900px) {
+      .el-faq-grid {
+        grid-template-columns: 0.9fr 1.3fr;
+        gap: 56px;
+        align-items: start;
+      }
+    }
+    .el-faq-list {
+      border-top: 1px solid var(--aib-border);
+    }
+    .el-faq-item {
+      border-bottom: 1px solid var(--aib-border);
+    }
+    .el-faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--aib-ink);
+    }
+    .el-faq-item summary::-webkit-details-marker { display: none; }
+    .el-faq-item p {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--aib-ink-2);
+    }
+    .el-faq-plus {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--aib-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .el-faq-item[open] .el-faq-plus {
+      transform: rotate(45deg);
+      color: var(--aib-blue);
+    }
   </style>
 </head>
 <body class="aib-body">
@@ -795,6 +964,58 @@
             </div>
             <a href="/app?plan=anual&action=register" class="aib-btn-secondary" style="width:100%">Elegir Anual</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. PREGUNTAS FRECUENTES (TRANSPARENCIA, SEO Y BÚSQUEDAS CON IA) -->
+    <section id="faq" class="el-faq">
+      <div class="aib-container el-faq-grid">
+        <div>
+          <span class="aib-eyebrow" style="color:var(--aib-blue)">Transparencia total</span>
+          <h2 class="aib-h2" style="margin-top:8px">Un puente directo entre tu negocio y tus clientes.</h2>
+          <p class="aib-lead" style="margin-top:14px">
+            Somos la tecnología detrás de tu marca: con un solo enlace obtienes tu propia mini-web, agenda 24/7, control de stock y caja POS por un precio accesible, sin perder el crédito ni tus datos.
+          </p>
+        </div>
+
+        <div class="el-faq-list">
+          <details class="el-faq-item" open>
+            <summary>
+              <span>¿AI Booking se queda con mis clientes o cobra comisión por cita?</span>
+              <span class="el-faq-plus">+</span>
+            </summary>
+            <p>
+              No. Solo actuamos como intermediario tecnológico para que tu cliente interactúe contigo de forma rápida. Toda tu cartera de clientes, agenda, tienda e historial son 100% de tu negocio y nunca cobramos comisiones por cita ni por producto vendido.
+            </p>
+          </details>
+          <details class="el-faq-item">
+            <summary>
+              <span>¿Puedo tener la mini-página web de mi local solo compartiendo un link?</span>
+              <span class="el-faq-plus">+</span>
+            </summary>
+            <p>
+              Sí. Al registrarte recibes un enlace único para tu bio de Instagram o WhatsApp. Allí tus clientes ven tu marca, tus servicios, especialistas disponibles, horarios, mapa en tiempo real y tienda online sin necesidad de saber programar ni pagar hosting aparte.
+            </p>
+          </details>
+          <details class="el-faq-item">
+            <summary>
+              <span>¿Qué herramientas de inventario, control de stock y finanzas incluye?</span>
+              <span class="el-faq-plus">+</span>
+            </summary>
+            <p>
+              Incluye catálogo POS con control de stock y alertas de reposición, lector/código de barras, registro de ventas y egresos diarios, comisiones automáticas para cada trabajador, cierre de caja y tarjeta de fidelización para premiar clientes frecuentes.
+            </p>
+          </details>
+          <details class="el-faq-item">
+            <summary>
+              <span>¿Cuánto cuesta empezar y cómo funcionan los 30 días gratis?</span>
+              <span class="el-faq-plus">+</span>
+            </summary>
+            <p>
+              Empiezas gratis durante 30 días completos para configurar tu mini-web, equipo y stock sin compromiso. Luego puedes elegir el plan mensual desde $15 USD, trimestral ($45 USD) o anual ($180 USD) con acceso total.
+            </p>
+          </details>
         </div>
       </div>
     </section>

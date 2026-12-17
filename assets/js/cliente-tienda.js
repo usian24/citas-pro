@@ -317,7 +317,7 @@ function renderCard(p, likes, animIdx) {
   const fotos = resolverFotosProducto(p);
   const catName = (p.category || 'General').trim();
 
-  let stockHtml = '';
+  let stockHtml = '<div class="p-stock" aria-hidden="true"></div>';
   if (stock !== null) {
     if (stock <= 0) stockHtml = '<div class="p-stock out">Sin stock</div>';
     else if (stock <= 5) stockHtml = `<div class="p-stock low">Últimas ${stock} uds</div>`;
@@ -326,11 +326,11 @@ function renderCard(p, likes, animIdx) {
 
   const precioHtml = descuento > 0
     ? `<div class="p-price-wrap">
-         <div class="p-price-old">${moneda(precio)}</div>
-         <div class="p-price-new discounted">${moneda(precioFinal)}</div>
+         <span class="p-price-new discounted">${moneda(precioFinal)}</span>
+         <span class="p-price-old">${moneda(precio)}</span>
        </div>`
     : `<div class="p-price-wrap">
-         <div class="p-price-new">${moneda(precio)}</div>
+         <span class="p-price-new">${moneda(precio)}</span>
        </div>`;
 
   const starsHtml = `
@@ -618,11 +618,14 @@ function mostrarAlertaCustom(titulo, mensaje, icono = 'Tienda') {
 }
 
 function mostrarToast(msg) {
+  const text = String(msg == null ? '' : msg).trim();
   const t = document.getElementById('toast-msg');
-  t.textContent = msg;
+  if (!t || !text) return;
+  t.textContent = text;
   t.classList.add('show');
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => t.classList.remove('show'), 2200);
+  const duration = Math.min(7000, Math.max(4000, 2400 + text.length * 50));
+  toastTimeout = setTimeout(() => t.classList.remove('show'), duration);
 }
 
 (function initSwipeCarrito() {

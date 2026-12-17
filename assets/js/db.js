@@ -470,12 +470,46 @@ function initCSEL() {
 function toast(msg, color) {
   var old = document.querySelectorAll('.cpt');
   for (var i = 0; i < old.length; i++) old[i].remove();
+  var text = String(msg == null ? '' : msg).trim();
+  if (!text) return;
+
+  var dotColor = '#94A3B8';
+  var rawColor = String(color || '').toUpperCase();
+  if (rawColor.indexOf('EF4444') !== -1 || rawColor.indexOf('DC2626') !== -1) dotColor = '#EF4444';
+  else if (rawColor.indexOf('F59E0B') !== -1 || rawColor.indexOf('D97706') !== -1) dotColor = '#F59E0B';
+  else if (rawColor.indexOf('22C55E') !== -1 || rawColor.indexOf('10B981') !== -1 || rawColor.indexOf('16A34A') !== -1) dotColor = '#10B981';
+  else if (rawColor.indexOf('4A7FD4') !== -1 || rawColor.indexOf('2563EB') !== -1 || rawColor.indexOf('3B82F6') !== -1) dotColor = '#60A5FA';
+
   var t = document.createElement('div');
   t.className = 'cpt';
-  t.textContent = msg;
-  t.style.cssText = 'position:fixed;bottom:90px;left:50%;transform:translateX(-50%);padding:12px 22px;border-radius:var(--rpill);font-weight:700;font-size:14px;z-index:99999;pointer-events:none;color:#fff;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,.5);background:' + (color || '#1A2540');
+  t.setAttribute('role', 'status');
+  t.setAttribute('aria-live', 'polite');
+  t.style.cssText = 'position:fixed;bottom:max(74px,calc(env(safe-area-inset-bottom) + 64px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(400px,calc(100vw - 28px));box-sizing:border-box;padding:11px 14px;border-radius:6px;font-weight:500;font-size:13px;line-height:1.45;z-index:99999;pointer-events:auto;cursor:pointer;color:#F4F5F7;background:rgba(17,20,28,0.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 12px 32px rgba(0,0,0,0.34);display:flex;align-items:flex-start;gap:10px;white-space:normal;word-break:break-word;overflow-wrap:anywhere;text-align:left;transition:opacity 0.22s ease;';
+
+  var dot = document.createElement('span');
+  dot.style.cssText = 'width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px;background:' + dotColor + ';';
+  var txt = document.createElement('span');
+  txt.style.cssText = 'flex:1;min-width:0;';
+  txt.textContent = text;
+  var closeHint = document.createElement('span');
+  closeHint.textContent = '×';
+  closeHint.style.cssText = 'font-size:15px;line-height:1;opacity:0.55;flex-shrink:0;margin-left:4px;';
+
+  t.appendChild(dot);
+  t.appendChild(txt);
+  t.appendChild(closeHint);
   document.body.appendChild(t);
-  setTimeout(function () { if (t.parentNode) t.remove(); }, 2800);
+
+  var dismiss = function () {
+    if (!t.parentNode || t.dataset.closing === '1') return;
+    t.dataset.closing = '1';
+    t.style.opacity = '0';
+    setTimeout(function () { if (t.parentNode) t.remove(); }, 220);
+  };
+  t.addEventListener('click', dismiss);
+
+  var duration = Math.min(8000, Math.max(4500, 2800 + text.length * 55));
+  setTimeout(dismiss, duration);
 }
 
 /* ══════════════════════════

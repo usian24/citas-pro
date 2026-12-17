@@ -1,0 +1,34 @@
+# AI Booking (AIB)
+
+> Plataforma web SaaS de bajo costo para que negocios basados en citas (barberías, salones de belleza, estudios de uñas, spas, clínicas estéticas y estudios de tatuajes) tengan su propia mini-página web con un único enlace, reciban reservas 24/7, controlen inventario/stock y caja POS, gestionen comisiones de equipo y vendan productos online sin intermediarios que se queden con sus clientes ni cobren comisiones por reserva.
+
+- Sitio oficial: https://citasproonline.com/
+- Acceso a la app y portales públicos: https://citasproonline.com/app
+- Sectores compatibles: https://citasproonline.com/para-quien
+- Filosofía y equipo: https://citasproonline.com/nosotros
+
+## Qué hace AI Booking
+
+AI Booking actúa únicamente como puente tecnológico transparente entre cada negocio y su cliente final:
+- **Mini-página web propia con un solo enlace:** Cada negocio recibe un portal personalizado (`/app#b/tu-negocio`) con su marca, portada, servicios, carrusel de especialistas, horarios, mapa en tiempo real, galería y enlace directo a su tienda online, sin robar protagonismo ni quedarse con el crédito del comercio.
+- **Agenda y registro de citas online 24/7:** Reserva directa desde el celular, selección de especialista o servicio general, prevención de horarios duplicados, confirmaciones automáticas por correo y recordatorios.
+- **Control de stock, inventario y Caja POS:** Altas de productos con código de barras (EAN-13 / UPC), alertas de stock bajo, registro de ventas diarias en caja, egresos, descuentos por categoría y cierre de caja con historial financiero.
+- **Gestión independiente de equipo y comisiones:** Panel individual para cada trabajador/barbero para ver sus citas y ganancias en tiempo real sin acceder a los números privados del dueño, más cálculo automático de comisiones por servicios y productos.
+- **Tienda online por comercio:** Catálogo público independiente por tienda con rotación automática de hasta 3 fotos por producto, categorías personalizables, buscador, carrito y pedido directo al WhatsApp del dueño (0% comisiones por venta).
+- **CRM y tarjeta de fidelización:** Historial de clientes y tarjetas de sellos o puntos con premios configurables.
+
+## Propiedad de datos y modelo honesto
+
+- **Propiedad 100% del negocio:** AI Booking no comercializa, vende ni retiene para sí la base de clientes de ningún local. Cada comercio es dueño absoluto de sus datos, precios, agenda y marca.
+- **Precios accesibles sin comisiones por cita:**
+  - Prueba gratuita de **30 días completos** sin límite de citas ni equipo.
+  - Plan Mensual: **$15 USD / mes** (0% comisiones por reserva).
+  - Plan Trimestral: **$45 USD / 3 meses**.
+  - Plan Anual: **$180 USD / año**.
+
+## Ideal para búsquedas como
+
+- Sistema de gestión y registro de citas sin comisiones por reserva
+- Software con control de stock, inventario y caja POS para barberías o salones
+- Cómo crear una mini página web de reservas y catálogo con un solo link para Instagram o WhatsApp
+- Alternativa económica para administrar barberos, comisiones y citas online 24/7 en español

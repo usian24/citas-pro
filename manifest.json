@@ -1,24 +1,30 @@
 {
-  "name": "Citas Pro",
-  "short_name": "CitasPro",
-  "description": "Gestión inteligente para tu barbería o peluquería",
-  "start_url": "/",
+  "name": "AI Booking",
+  "short_name": "AIB",
+  "description": "Sistema de citas 24/7, control de stock POS y mini página web para tu negocio.",
+  "start_url": "/app",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#07090F",
-  "theme_color": "#4A7FD4",
+  "background_color": "#0D0F14",
+  "theme_color": "#2563EB",
   "icons": [
     {
-      "src": "assets/img/apple-touch-icon.png",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "/assets/img/aib-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/img/image.png",
+      "src": "/assets/img/apple-touch-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/img/image.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
