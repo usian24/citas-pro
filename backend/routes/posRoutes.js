@@ -35,6 +35,17 @@ function mergePosConfig(raw) {
   const cfg = (raw && typeof raw === 'object') ? raw : {};
   const taxRaw = (cfg.tax && typeof cfg.tax === 'object') ? cfg.tax : null;
   const crmRaw = (cfg.crm && typeof cfg.crm === 'object') ? cfg.crm : {};
+  const rawCats = (cfg.category_images && typeof cfg.category_images === 'object' && !Array.isArray(cfg.category_images))
+    ? cfg.category_images
+    : {};
+  const category_images = {};
+  Object.keys(rawCats).slice(0, 60).forEach(k => {
+    const cleanKey = String(k || '').trim().slice(0, 40);
+    const val = String(rawCats[k] || '').trim().slice(0, 500);
+    if (cleanKey && val && (val.startsWith('https://') || val.startsWith('http://') || val.startsWith('/assets/'))) {
+      category_images[cleanKey] = val;
+    }
+  });
   return {
     low_stock_alert: Number.isFinite(Number(cfg.low_stock_alert)) ? Math.max(0, parseInt(cfg.low_stock_alert, 10)) : DEFAULT_POS_CONFIG.low_stock_alert,
     close_reminder_time: typeof cfg.close_reminder_time === 'string' && /^\d{2}:\d{2}$/.test(cfg.close_reminder_time)
@@ -55,7 +66,8 @@ function mergePosConfig(raw) {
       msg_birthday: String(crmRaw.msg_birthday || 'Feliz cumpleaños {nombre}. Desde {negocio} te deseamos un gran día y te esperamos para celebrarlo.').trim(),
       msg_review: String(crmRaw.msg_review || 'Hola {nombre}, gracias por visitarnos en {negocio}. Si quedaste satisfecho, nos ayudaría mucho tu reseña aquí: {enlace}').trim(),
       msg_reward: String(crmRaw.msg_reward || 'Hola {nombre}, enhorabuena. Ya completaste tu tarjeta en {negocio} ({puntos}/{meta} {unidad}) y tienes listo tu premio: {premio}. Te esperamos para canjearlo.').trim()
-    }
+    },
+    category_images
   };
 }
 
@@ -118,16 +130,18 @@ router.get('/pos/products', async (req, res) => {
     const bizId = String(req.query.business_id || '').trim();
     if (!bizId) return res.status(400).json({ success: false, error: 'business_id es requerido' });
 
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .eq('business_id', bizId)
-      .order('name', { ascending: true });
+    const [prodRes, bizRes] = await Promise.all([
+      supabase.from('products').select('*').eq('business_id', bizId).order('name', { ascending: true }),
+      supabase.from('businesses').select('pos_config').eq('id', bizId).single()
+    ]);
 
-    if (error) return res.status(500).json({ success: false, error: error.message });
+    if (prodRes.error) return res.status(500).json({ success: false, error: prodRes.error.message });
+    const data = prodRes.data || [];
+    const mergedCfg = mergePosConfig(bizRes.data && bizRes.data.pos_config);
 
     return res.status(200).json({
       success: true,
+      category_images: mergedCfg.category_images || {},
       products: (data || []).map(p => ({
         id: p.id,
         business_id: p.business_id,
@@ -403,6 +417,49 @@ router.post('/pos/config', async (req, res) => {
     return res.status(200).json({ success: true, posConfig: clean });
   } catch (err) {
     return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════
+// POST /api/pos/category-image — Guardar imagen opcional de categoría
+// ═══════════════════════════════════════════════════
+router.post('/pos/category-image', async (req, res) => {
+  try {
+    const { business_id, category, image } = req.body || {};
+    const catName = String(category || '').trim().slice(0, 40);
+    if (!business_id || !catName) {
+      return res.status(400).json({ success: false, error: 'Falta categoría o negocio' });
+    }
+
+    const { data: biz, error: bizErr } = await supabase
+      .from('businesses')
+      .select('pos_config')
+      .eq('id', business_id)
+      .single();
+
+    if (bizErr || !biz) {
+      return res.status(404).json({ success: false, error: 'Negocio no encontrado' });
+    }
+
+    const merged = mergePosConfig(biz.pos_config);
+    const catMap = { ...(merged.category_images || {}) };
+    const cleanImg = await ensureShortImageUrl(image || '');
+    if (cleanImg && (cleanImg.startsWith('https://') || cleanImg.startsWith('http://') || cleanImg.startsWith('/assets/'))) {
+      catMap[catName] = cleanImg;
+    } else {
+      delete catMap[catName];
+    }
+    const nextConfig = mergePosConfig({ ...merged, category_images: catMap });
+
+    const { error: upErr } = await supabase
+      .from('businesses')
+      .update({ pos_config: nextConfig })
+      .eq('id', business_id);
+
+    if (upErr) return res.status(500).json({ success: false, error: upErr.message });
+    return res.status(200).json({ success: true, category_images: nextConfig.category_images });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ success: false, error: err.message });
   }
 });
 

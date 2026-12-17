@@ -1,27 +1,81 @@
 let paisNegocio = 'ES';
 
-// ✅ MEJORA: Usar la función global `formatMoney` de config-pais.js
-//    Esto centraliza toda la lógica de moneda en un solo lugar.
 function moneda(n) {
   if (typeof window.formatMoney === 'function') {
     return window.formatMoney(n, paisNegocio);
   }
-  // Fallback por si `config-pais.js` no se ha cargado
   return (parseFloat(n) || 0).toFixed(2) + ' €';
 }
-// Catálogo público servido por el backend seguro (/api/public-shop) para compatibilidad con RLS estricto
-let _shopLoadedFromApi = false;
 
-// ════════════════════════════════════════════
-// ESTADO GLOBAL
-// ════════════════════════════════════════════
+function _sEsc(str) {
+  if (typeof san === 'function') return san(str);
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function _sSafeImg(url) {
+  if (typeof sanitizeImageDataURL === 'function') return sanitizeImageDataURL(url);
+  var u = String(url || '').trim();
+  if (/^(https?:\/\/|\/assets\/)/i.test(u)) return u;
+  return '';
+}
+
+const SHOP_SVG_ALL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+const SHOP_SVG_BOX = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>';
+
+let _shopLoadedFromApi = false;
 let productosDB = [];
-let carrito = []; // [{ product, cantidad }]
+let categoryImages = {};
+let carrito = [];
 let currentCategory = 'all';
 let maxRating = 1;
 let toastTimeout;
 let bizIdGlobal = '';
-let bizWAPhone = ''; // teléfono del negocio para WhatsApp
+let bizWAPhone = '';
+let _cardSlideTimer = null;
+let _modalSlideTimer = null;
+
+function syncShopThemeIcons() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const sun = document.getElementById('shop-icon-sun');
+  const moon = document.getElementById('shop-icon-moon');
+  if (sun && moon) {
+    sun.style.display = isDark ? 'block' : 'none';
+    moon.style.display = isDark ? 'none' : 'block';
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#0D0F14' : '#FAFAF8');
+}
+
+function toggleShopTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  document.documentElement.classList.toggle('dark', next === 'dark');
+  document.documentElement.setAttribute('data-theme', next);
+  try {
+    localStorage.setItem('aib_theme', next);
+    localStorage.theme = next;
+    localStorage.setItem('citaspro_theme', next);
+    localStorage.setItem('citaspro_theme_v2', '1');
+  } catch (e) {}
+  syncShopThemeIcons();
+}
+
+function volverAlPortal() {
+  if (window.history.length > 1 && document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+    window.history.back();
+    return;
+  }
+  if (bizIdGlobal) {
+    window.location.href = '/app#b/' + encodeURIComponent(bizIdGlobal);
+    return;
+  }
+  window.location.href = '/';
+}
 
 function getLikes() {
   try { return JSON.parse(localStorage.getItem('cp_likes') || '{}'); } catch { return {}; }
@@ -31,29 +85,8 @@ function setLike(prodId, val) {
   localStorage.setItem('cp_likes', JSON.stringify(l));
 }
 
-// ════════════════════════════════════════════
-// EMOJI POR CATEGORÍA
-// ════════════════════════════════════════════
-function emojiParaCategoria(cat) {
-  const map = {
-    'ceras': '🪙', 'cera': '🪙', 'carteras': '👜', 'cartera': '👜',
-    'ropa': '👕', 'complementos': '🎩', 'accesorios': '⌚',
-    'perfumes': '🌸', 'perfume': '🌸', 'cremas': '🧴', 'crema': '🧴',
-    'champu': '🚿', 'champú': '🚿', 'aceites': '💧', 'aceite': '💧',
-    'navajas': '🪒', 'maquinillas': '🪒', 'tonicos': '✨', 'tonico': '✨',
-    'geles': '💎', 'gel': '💎', 'barberia': '💈', 'barbería': '💈',
-    'peluqueria': '✂️', 'peluquería': '✂️', 'todo': '⭐',
-    'botas': '👢', 'bota': '👢', 'toros': '🐂', 'toro': '🐂',
-    'pestanas': '👁️', 'pestañas': '👁️',
-  };
-  const lower = (cat || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return map[lower] || '🛍️';
-}
-
-// ════════════════════════════════════════════
-// INIT
-// ════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', async () => {
+  syncShopThemeIcons();
   if (typeof loadDB === 'function') window.DB = loadDB();
 
   const hash = window.location.hash;
@@ -70,20 +103,37 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
+function aplicarDatosNegocio(bizData) {
+  if (!bizData) return;
+  const bizName = (bizData.name || 'Tienda online').trim();
+  document.getElementById('shop-title').textContent = bizName;
+  document.title = bizName + ' · Tienda online';
+  const footerOwner = document.getElementById('shop-footer-owner');
+  if (footerOwner) {
+    footerOwner.textContent = '© ' + new Date().getFullYear() + ' ' + bizName + ' · Pedidos y atención gestionados directamente por el comercio.';
+  }
+  const logoWrap = document.getElementById('shop-biz-logo');
+  const logoUrl = _sSafeImg(bizData.logo || '');
+  if (logoWrap && logoUrl) {
+    logoWrap.innerHTML = `<img src="${_sEsc(logoUrl)}" alt="${_sEsc(bizName)}"/>`;
+    logoWrap.style.display = 'block';
+  }
+  if (bizData.phone) bizWAPhone = String(bizData.phone).replace(/\D/g, '');
+  if (bizData.country && window.PAIS_CONFIG && window.PAIS_CONFIG[bizData.country]) {
+    paisNegocio = bizData.country;
+    localStorage.setItem('cp_pais', bizData.country);
+  }
+  if (bizData.category_images && typeof bizData.category_images === 'object') {
+    categoryImages = bizData.category_images;
+  }
+}
+
 async function fetchTiendaPublica(bizId) {
   try {
     const res = await fetch('/api/public-shop?id=' + encodeURIComponent(bizId), { cache: 'no-store' });
     if (!res.ok) throw new Error('Tienda no encontrada');
     const payload = await res.json();
-    const bizData = payload.business;
-    if (bizData) {
-      document.getElementById('shop-title').textContent = bizData.name || 'Nuestra Tienda';
-      if (bizData.phone) bizWAPhone = String(bizData.phone).replace(/\D/g, '');
-      if (bizData.country && window.PAIS_CONFIG && window.PAIS_CONFIG[bizData.country]) {
-        paisNegocio = bizData.country;
-        localStorage.setItem('cp_pais', bizData.country);
-      }
-    }
+    aplicarDatosNegocio(payload.business);
     productosDB = (payload.products || []).filter(p => p.active !== false);
     maxRating = Math.max(1, ...productosDB.map(p => p.rating || 0));
     _shopLoadedFromApi = true;
@@ -98,19 +148,38 @@ async function fetchTiendaPublica(bizId) {
   } catch (err) {
     console.error('Error tienda:', err);
     const biz = window.DB?.businesses?.find(b => b.id === bizId);
-    if (biz) {
-      document.getElementById('shop-title').textContent = biz.name || 'Nuestra Tienda';
-      if (biz.phone) bizWAPhone = String(biz.phone).replace(/\D/g, '');
-      if (biz.country && window.PAIS_CONFIG && window.PAIS_CONFIG[biz.country]) paisNegocio = biz.country;
-    }
+    aplicarDatosNegocio(biz);
     document.getElementById('catalogo-root').innerHTML =
       '<div class="empty-state">Error al cargar productos.</div>';
   }
 }
 
-// ════════════════════════════════════════════
-// CATEGORÍAS + CATÁLOGO
-// ════════════════════════════════════════════
+window.parseFotos = function (imgData) {
+  if (!imgData) return [];
+  if (Array.isArray(imgData)) return imgData.map(_sSafeImg).filter(Boolean);
+  try {
+    const arr = JSON.parse(imgData);
+    if (Array.isArray(arr)) return arr.map(_sSafeImg).filter(Boolean);
+  } catch (e) {}
+  const single = _sSafeImg(imgData);
+  return single ? [single] : [];
+};
+
+function resolverFotosProducto(p) {
+  const ownFotos = parseFotos(p && p.image).slice(0, 3);
+  if (ownFotos.length > 0) return ownFotos;
+  const catName = ((p && p.category) || 'General').trim();
+  const catImg = _sSafeImg(categoryImages[catName] || '');
+  return catImg ? [catImg] : [];
+}
+
+function resolverImagenCategoria(cat) {
+  const explicit = _sSafeImg(categoryImages[cat] || '');
+  if (explicit) return explicit;
+  const match = productosDB.find(p => ((p.category || 'General').trim() === cat) && parseFotos(p.image).length > 0);
+  return match ? parseFotos(match.image)[0] : '';
+}
+
 function inicializarTienda() {
   renderCategorias();
   renderCatalogo('all');
@@ -120,17 +189,28 @@ function renderCategorias() {
   const container = document.getElementById('client-cats');
   if (!container) return;
   const cats = [...new Set(productosDB.map(p => (p.category || '').trim()).filter(Boolean))].sort();
+
+  const firstAnyImg = cats.map(resolverImagenCategoria).find(Boolean) || '';
+  const todoVisual = firstAnyImg
+    ? `<img src="${_sEsc(firstAnyImg)}" alt="Todo"/>`
+    : SHOP_SVG_ALL;
+
   let html = `
     <div class="cat-pill-client ${currentCategory === 'all' ? 'active' : ''}" onclick="filtrarProductos('all')">
-      <div class="cat-circle">${emojiParaCategoria('todo')}</div>
+      <div class="cat-circle">${todoVisual}</div>
       <div class="cat-label">Todo</div>
     </div>`;
+
   cats.forEach(cat => {
+    const catImg = resolverImagenCategoria(cat);
+    const visual = catImg
+      ? `<img src="${_sEsc(catImg)}" alt="${_sEsc(cat)}"/>`
+      : SHOP_SVG_BOX;
     html += `
       <div class="cat-pill-client ${currentCategory === cat ? 'active' : ''}"
-           onclick="filtrarProductos('${cat.replace(/'/g, "\\'")}')">
-        <div class="cat-circle">${emojiParaCategoria(cat)}</div>
-        <div class="cat-label">${cat}</div>
+           onclick="filtrarProductos('${_sEsc(cat).replace(/'/g, "\\'")}')">
+        <div class="cat-circle">${visual}</div>
+        <div class="cat-label">${_sEsc(cat)}</div>
       </div>`;
   });
   container.innerHTML = html;
@@ -159,8 +239,9 @@ function _doBuscarProductos(termino) {
   const filtrados = productosDB.filter(p => (p.name || '').toLowerCase().includes(text));
   const root = document.getElementById('catalogo-root');
   root.innerHTML = filtrados.length
-    ? renderSeccion('🔍 Resultados', filtrados, 'search')
-    : '<div class="empty-state"><div>🔍</div>Sin resultados.</div>';
+    ? renderSeccion('Resultados', filtrados)
+    : '<div class="empty-state">Sin resultados para esa búsqueda.</div>';
+  iniciarRotacionProductos();
 }
 
 function renderCatalogo(catId) {
@@ -168,22 +249,23 @@ function renderCatalogo(catId) {
   if (!root) return;
   if (catId === 'all') {
     const todos = [...productosDB];
-    let html = renderSeccion('🛍️ Catálogo', todos, 'all');
+    let html = renderSeccion('Catálogo', todos);
     const cats = [...new Set(todos.map(p => (p.category || '').trim()).filter(Boolean))].sort();
     cats.forEach(cat => {
       const prods = todos.filter(p => (p.category || '').trim() === cat);
-      html += renderSeccion(`${emojiParaCategoria(cat)} ${cat}`, prods, cat);
+      html += renderSeccion(cat, prods);
     });
-    root.innerHTML = html || '<div class="empty-state"><div>📦</div>Sin productos aún.</div>';
+    root.innerHTML = html || '<div class="empty-state">Sin productos publicados aún.</div>';
   } else {
     const prods = productosDB.filter(p => (p.category || '').trim() === catId);
     root.innerHTML = prods.length
-      ? renderSeccion(`${emojiParaCategoria(catId)} ${catId}`, prods, catId)
-      : '<div class="empty-state"><div>😔</div>No hay productos en esta categoría.</div>';
+      ? renderSeccion(catId, prods)
+      : '<div class="empty-state">No hay productos en esta categoría.</div>';
   }
+  iniciarRotacionProductos();
 }
 
-function renderSeccion(titulo, prods, catKey) {
+function renderSeccion(titulo, prods) {
   if (!prods.length) return '';
   const likes = getLikes();
   const ROWS = 3;
@@ -193,38 +275,46 @@ function renderSeccion(titulo, prods, catKey) {
     `<div class="tren-col">${col.map((p, idx) => renderCard(p, likes, idx)).join('')}</div>`
   ).join('');
   return `
-    <div class="catalogo-seccion">
+    <section class="catalogo-seccion">
       <div class="catalogo-seccion-titulo">
-        ${titulo} <span class="cnt">${prods.length}</span>
+        ${_sEsc(titulo)} <span class="cnt">${prods.length}</span>
       </div>
       <div class="tren-scroll">${colsHtml}</div>
-    </div>`;
+    </section>`;
 }
 
-// ════════════════════════════════════════════
-// PARSE FOTOS
-// ════════════════════════════════════════════
-window.parseFotos = function (imgData) {
-  if (!imgData) return [];
-  try {
-    const arr = JSON.parse(imgData);
-    if (Array.isArray(arr)) return arr;
-  } catch (e) { }
-  return [imgData];
-};
+function iniciarRotacionProductos() {
+  if (_cardSlideTimer) {
+    clearInterval(_cardSlideTimer);
+    _cardSlideTimer = null;
+  }
+  const sliders = Array.from(document.querySelectorAll('.p-img-slider-wrap[data-slides]'));
+  if (!sliders.length) return;
+  _cardSlideTimer = setInterval(() => {
+    sliders.forEach(wrap => {
+      const slides = wrap.querySelectorAll('.p-img-slide');
+      const dots = wrap.querySelectorAll('.p-img-dot');
+      if (slides.length < 2) return;
+      let current = parseInt(wrap.dataset.slideIdx || '0', 10);
+      if (isNaN(current)) current = 0;
+      const next = (current + 1) % slides.length;
+      slides[current].classList.remove('is-active');
+      slides[next].classList.add('is-active');
+      if (dots[current]) dots[current].classList.remove('is-active');
+      if (dots[next]) dots[next].classList.add('is-active');
+      wrap.dataset.slideIdx = String(next);
+    });
+  }, 3000);
+}
 
-// ════════════════════════════════════════════
-// TARJETA
-// ════════════════════════════════════════════
 function renderCard(p, likes, animIdx) {
   const liked = !!likes[p.id];
   const estrellas = calcularEstrellas(p.rating || 0);
   const precio = parseFloat(p.price) || 0;
   const descuento = parseFloat(p.discount_percent) || 0;
   const precioFinal = descuento > 0 ? precio * (1 - descuento / 100) : precio;
-  const stock = p.stock != null ? parseInt(p.stock) : null;
-  const fotos = parseFotos(p.image);
-  const firstImg = fotos.length > 0 ? fotos[0] : 'https://placehold.co/300x300/ffffff/4A7FD4?text=Producto';
+  const stock = p.stock != null ? parseInt(p.stock, 10) : null;
+  const fotos = resolverFotosProducto(p);
   const catName = (p.category || 'General').trim();
 
   let stockHtml = '';
@@ -252,26 +342,29 @@ function renderCard(p, likes, animIdx) {
   const badgeHtml = descuento > 0 ? `<div class="p-discount-badge">-${Math.round(descuento)}%</div>` : '';
   const btnDisabled = stock !== null && stock <= 0;
 
-  // Renderizar Slider o Imagen simple
   let imgHtml = '';
   if (fotos.length > 1) {
-    // Generar animación auto rotativa
     imgHtml = `
-      <div class="p-img-slider-wrap" onclick="abrirModalProducto('${p.id}')">
-        <div class="p-img-slider slider-count-${fotos.length}">
-          ${fotos.map(f => `<img src="${f}" alt="${p.name}" loading="lazy"/>`).join('')}
+      <div class="p-img-slider-wrap" data-slides="${fotos.length}" data-slide-idx="0" onclick="abrirModalProducto('${_sEsc(p.id)}')">
+        ${fotos.map((f, idx) => `
+          <div class="p-img-slide${idx === 0 ? ' is-active' : ''}">
+            <img src="${_sEsc(f)}" alt="${_sEsc(p.name)}" loading="lazy"/>
+          </div>`).join('')}
+        <div class="p-img-dots">
+          ${fotos.map((_, idx) => `<span class="p-img-dot${idx === 0 ? ' is-active' : ''}"></span>`).join('')}
         </div>
-      </div>
-    `;
+      </div>`;
+  } else if (fotos.length === 1) {
+    imgHtml = `<img src="${_sEsc(fotos[0])}" alt="${_sEsc(p.name)}" class="p-single-photo" loading="lazy" onclick="abrirModalProducto('${_sEsc(p.id)}')" style="cursor:pointer;"/>`;
   } else {
-    imgHtml = `<img src="${firstImg}" alt="${p.name}" loading="lazy" onclick="abrirModalProducto('${p.id}')" style="cursor:pointer;" />`;
+    imgHtml = `<div class="p-img-placeholder" onclick="abrirModalProducto('${_sEsc(p.id)}')">${SHOP_SVG_BOX}</div>`;
   }
 
   return `
-    <div class="p-card" style="animation-delay:${animIdx * 0.06}s">
+    <div class="p-card" style="animation-delay:${animIdx * 0.05}s">
       <div class="p-img-wrap">
         ${badgeHtml}
-        <div class="p-like ${liked ? 'active' : ''}" onclick="toggleLike(this,'${p.id}')" title="Me gusta">
+        <div class="p-like ${liked ? 'active' : ''}" onclick="toggleLike(this,'${_sEsc(p.id)}')" title="Me gusta">
           <svg width="13" height="13" viewBox="0 0 24 24"
                fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor"
                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -281,12 +374,12 @@ function renderCard(p, likes, animIdx) {
         ${imgHtml}
       </div>
       <div class="p-info">
-        <div class="p-tag">${catName}</div>
-        <div class="p-title">${p.name}</div>
+        <div class="p-tag">${_sEsc(catName)}</div>
+        <div class="p-title">${_sEsc(p.name)}</div>
         ${starsHtml}
         ${stockHtml}
         ${precioHtml}
-        <button class="p-add-btn" ${btnDisabled ? 'disabled' : ''} onclick="agregarAlCarrito('${p.id}')">
+        <button class="p-add-btn" ${btnDisabled ? 'disabled' : ''} onclick="agregarAlCarrito('${_sEsc(p.id)}')">
           ${btnDisabled ? 'Sin stock' : 'Añadir'}
         </button>
       </div>
@@ -298,9 +391,6 @@ function calcularEstrellas(rating) {
   return Math.round((rating / maxRating) * 5);
 }
 
-// ════════════════════════════════════════════
-// CORAZÓN + RATING
-// ════════════════════════════════════════════
 async function toggleLike(btn, prodId) {
   const likes = getLikes();
   const yaLike = !!likes[prodId];
@@ -320,7 +410,7 @@ async function toggleLike(btn, prodId) {
     const newRating = (prod.rating || 0) + 1;
     prod.rating = newRating;
     maxRating = Math.max(maxRating, newRating);
-    btn.style.transform = 'scale(1.4)';
+    btn.style.transform = 'scale(1.25)';
     setTimeout(() => btn.style.transform = 'scale(1)', 200);
     mostrarToast('Añadido a favoritos');
     fetch('/api/public-shop-like', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product_id: prodId, delta: 1 }) }).catch(() => {});
@@ -340,9 +430,6 @@ async function toggleLike(btn, prodId) {
   });
 }
 
-// ════════════════════════════════════════════
-// CARRITO — lógica completa
-// ════════════════════════════════════════════
 function precioFinalProducto(p) {
   const precio = parseFloat(p.price) || 0;
   const desc = parseFloat(p.discount_percent) || 0;
@@ -352,7 +439,7 @@ function precioFinalProducto(p) {
 function agregarAlCarrito(id) {
   const prod = productosDB.find(p => p.id === id);
   if (!prod) return;
-  if (prod.stock != null && prod.stock <= 0) { mostrarToast('❌ Producto sin stock'); return; }
+  if (prod.stock != null && prod.stock <= 0) { mostrarToast('Producto sin stock'); return; }
 
   const item = carrito.find(c => c.product.id === id);
   if (item) { item.cantidad++; }
@@ -361,10 +448,11 @@ function agregarAlCarrito(id) {
   actualizarBadgeCarrito();
 
   const btn = document.querySelector('.cart-float');
-  btn.style.transform = 'scale(1.18)';
-  setTimeout(() => btn.style.transform = 'scale(1)', 200);
-
-  mostrarToast(`🛒 Añadido: ${prod.name}`);
+  if (btn) {
+    btn.style.transform = 'scale(1.12)';
+    setTimeout(() => btn.style.transform = 'scale(1)', 200);
+  }
+  mostrarToast(`Añadido: ${prod.name}`);
 }
 
 function cambiarCantidad(id, delta) {
@@ -421,7 +509,7 @@ function renderCartItems() {
   if (!carrito.length) {
     listEl.innerHTML = `
       <div class="cart-empty">
-        <div>🛒</div>
+        <div>${SHOP_SVG_BOX}</div>
         <p>Tu carrito está vacío.<br>Añade productos para empezar.</p>
       </div>`;
     summaryEl.innerHTML = '';
@@ -439,8 +527,8 @@ function renderCartItems() {
     const desc = parseFloat(p.discount_percent) || 0;
     const precioUnit = precioFinalProducto(p);
     const subtotal = precioUnit * item.cantidad;
-    const fotos = parseFotos(p.image);
-    const img = fotos.length > 0 ? fotos[0] : 'https://placehold.co/300x300/ffffff/4A7FD4?text=Producto';
+    const fotos = resolverFotosProducto(p);
+    const img = fotos[0] || '';
     const catName = (p.category || 'General').trim();
 
     const precioHtml = desc > 0
@@ -450,22 +538,22 @@ function renderCartItems() {
     return `
       <div class="cart-item">
         <div class="cart-item-img">
-          <img src="${img}" alt="${p.name}" loading="lazy"/>
+          ${img ? `<img src="${_sEsc(img)}" alt="${_sEsc(p.name)}" loading="lazy"/>` : ''}
         </div>
         <div class="cart-item-info">
-          <div class="cart-item-cat">${catName}</div>
-          <div class="cart-item-name">${p.name}</div>
+          <div class="cart-item-cat">${_sEsc(catName)}</div>
+          <div class="cart-item-name">${_sEsc(p.name)}</div>
           <div class="cart-item-price ${desc > 0 ? 'disc' : ''}">${precioHtml}</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">
-            Subtotal: <strong style="color:var(--text)">${moneda(subtotal)}</strong>
+          <div style="font-size:11px;color:var(--shop-ink-2);margin-top:2px;">
+            Subtotal: <strong style="color:var(--shop-ink)">${moneda(subtotal)}</strong>
           </div>
         </div>
         <div class="cart-qty">
-          <div class="cart-qty-btn minus" onclick="cambiarCantidad('${p.id}',-1)">
-            ${item.cantidad === 1 ? 'X' : '−'}
+          <div class="cart-qty-btn minus" onclick="cambiarCantidad('${_sEsc(p.id)}',-1)">
+            ${item.cantidad === 1 ? '×' : '−'}
           </div>
           <div class="cart-qty-num">${item.cantidad}</div>
-          <div class="cart-qty-btn" onclick="cambiarCantidad('${p.id}',1)">+</div>
+          <div class="cart-qty-btn" onclick="cambiarCantidad('${_sEsc(p.id)}',1)">+</div>
         </div>
       </div>`;
   }).join('');
@@ -476,7 +564,6 @@ function renderCartItems() {
 
   carrito.forEach(item => {
     const precio = parseFloat(item.product.price) || 0;
-    const desc = parseFloat(item.product.discount_percent) || 0;
     const precioUnit = precioFinalProducto(item.product);
     subtotalSinDesc += precio * item.cantidad;
     totalDescuento += (precio - precioUnit) * item.cantidad;
@@ -492,7 +579,7 @@ function renderCartItems() {
     </div>
     ${hayDescuento ? `
     <div class="cart-summary-row">
-      <span class="discount-line">🏷️ Descuentos aplicados</span>
+      <span class="discount-line">Descuentos aplicados</span>
       <span class="discount-line">-${moneda(totalDescuento)}</span>
     </div>` : ''}
     <div class="cart-summary-row total">
@@ -523,7 +610,7 @@ function pedirPorWhatsApp() {
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-function mostrarAlertaCustom(titulo, mensaje, icono = '🛍️') {
+function mostrarAlertaCustom(titulo, mensaje, icono = 'Tienda') {
   document.getElementById('sa-icon').innerText = icono;
   document.getElementById('sa-title').innerText = titulo;
   document.getElementById('sa-msg').innerText = mensaje;
@@ -541,6 +628,7 @@ function mostrarToast(msg) {
 (function initSwipeCarrito() {
   let startY = 0;
   const drawer = document.getElementById('cart-drawer');
+  if (!drawer) return;
   drawer.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
   drawer.addEventListener('touchend', e => {
     const diff = e.changedTouches[0].clientY - startY;
@@ -548,34 +636,34 @@ function mostrarToast(msg) {
   }, { passive: true });
 })();
 
-// ════════════════════════════════════════════
-// MODAL DETALLE DE PRODUCTO
-// ════════════════════════════════════════════
 function abrirModalProducto(id) {
   const prod = productosDB.find(p => String(p.id) === String(id));
   if (!prod) return;
 
-  const fotos = parseFotos(prod.image);
-  const firstImg = fotos.length > 0 ? fotos[0] : 'https://placehold.co/300x300/ffffff/4A7FD4?text=Producto';
+  cerrarModalProducto(null, true);
+  const fotos = resolverFotosProducto(prod);
 
   let galeriaHtml = '';
   if (fotos.length > 1) {
     galeriaHtml = `
       <div class="pm-gallery">
         <div class="pm-gallery-track">
-          ${fotos.map(f => `<div class="pm-gallery-item"><img src="${f}" alt="${prod.name}"></div>`).join('')}
+          ${fotos.map(f => `<div class="pm-gallery-item"><img src="${_sEsc(f)}" alt="${_sEsc(prod.name)}"></div>`).join('')}
         </div>
         <div class="pm-gallery-dots">
           ${fotos.map((_, i) => `<div class="pm-dot ${i === 0 ? 'active' : ''}"></div>`).join('')}
         </div>
-      </div>
-    `;
-  } else {
+      </div>`;
+  } else if (fotos.length === 1) {
     galeriaHtml = `
       <div class="pm-gallery">
-        <img src="${firstImg}" alt="${prod.name}" class="pm-single-img">
-      </div>
-    `;
+        <img src="${_sEsc(fotos[0])}" alt="${_sEsc(prod.name)}" class="pm-single-img">
+      </div>`;
+  } else {
+    galeriaHtml = `
+      <div class="pm-gallery" style="display:flex;align-items:center;justify-content:center;color:var(--shop-ink-2);opacity:0.55">
+        ${SHOP_SVG_BOX}
+      </div>`;
   }
 
   const precio = parseFloat(prod.price) || 0;
@@ -596,50 +684,63 @@ function abrirModalProducto(id) {
         <button class="pm-close" onclick="cerrarModalProducto(null, true)">×</button>
         ${galeriaHtml}
         <div class="pm-info">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div>
-              <div class="pm-cat">${(prod.category || 'General').trim()}</div>
-              <h2 class="pm-title">${prod.name}</h2>
+              <div class="pm-cat">${_sEsc((prod.category || 'General').trim())}</div>
+              <h2 class="pm-title">${_sEsc(prod.name)}</h2>
               <div class="pm-stars">
                 ${[1, 2, 3, 4, 5].map(i => `<span class="star${i <= estrellas ? ' on' : ''}">★</span>`).join('')}
                 <span class="p-stars-count">${prod.rating || 0}</span>
               </div>
             </div>
-            <div class="p-like ${liked ? 'active' : ''}" onclick="toggleLike(this,'${prod.id}')" style="position:static; margin-top:5px; border-color:var(--b);">
+            <div class="p-like ${liked ? 'active' : ''}" onclick="toggleLike(this,'${_sEsc(prod.id)}')" style="position:static; margin-top:4px; border-color:var(--shop-border);">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
               </svg>
             </div>
           </div>
           ${precioHtml}
-          ${prod.description ? `<p class="pm-desc">${prod.description}</p>` : ''}
+          ${prod.description ? `<p class="pm-desc">${_sEsc(prod.description)}</p>` : ''}
         </div>
         <div class="pm-footer">
-          <button class="pm-add-btn" ${btnDisabled ? 'disabled' : ''} onclick="agregarAlCarritoDesdeModal('${prod.id}')">
+          <button class="pm-add-btn" ${btnDisabled ? 'disabled' : ''} onclick="agregarAlCarritoDesdeModal('${_sEsc(prod.id)}')">
             ${btnDisabled ? 'Sin stock' : 'Añadir al carrito'}
           </button>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
 
   document.body.insertAdjacentHTML('beforeend', modalHtml);
   document.body.style.overflow = 'hidden';
 
-  // Lógica de dots para la galería (Scroll snapping tracker)
   if (fotos.length > 1) {
     const track = document.querySelector('.pm-gallery-track');
     const dots = document.querySelectorAll('.pm-dot');
-    track.addEventListener('scroll', () => {
-      const scrollRatio = track.scrollLeft / track.clientWidth;
-      const index = Math.round(scrollRatio);
-      dots.forEach((d, i) => d.classList.toggle('active', i === index));
-    }, { passive: true });
+    let mIdx = 0;
+    if (track) {
+      track.addEventListener('scroll', () => {
+        const w = track.clientWidth || 1;
+        mIdx = Math.round(track.scrollLeft / w);
+        dots.forEach((d, i) => d.classList.toggle('active', i === mIdx));
+      }, { passive: true });
+      track.addEventListener('touchstart', () => {
+        if (_modalSlideTimer) { clearInterval(_modalSlideTimer); _modalSlideTimer = null; }
+      }, { passive: true });
+      _modalSlideTimer = setInterval(() => {
+        if (!document.getElementById('prod-modal-overlay') || !track) return;
+        mIdx = (mIdx + 1) % fotos.length;
+        track.scrollTo({ left: mIdx * track.clientWidth, behavior: 'smooth' });
+      }, 3000);
+    }
   }
 }
 
 function cerrarModalProducto(event, force = false) {
-  if (force || event.target.id === 'prod-modal-overlay') {
+  if (force || (event && event.target && event.target.id === 'prod-modal-overlay')) {
+    if (_modalSlideTimer) {
+      clearInterval(_modalSlideTimer);
+      _modalSlideTimer = null;
+    }
     const modal = document.getElementById('prod-modal-overlay');
     if (modal) {
       modal.remove();

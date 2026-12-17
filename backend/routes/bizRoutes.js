@@ -46,7 +46,7 @@ router.get('/public-shop', async (req, res) => {
     if (!bizId) return res.status(400).json({ error: 'Falta el ID del negocio' });
 
     const [bizRes, prodRes] = await Promise.all([
-      supabase.from('businesses').select('id, name, phone, country, logo').eq('id', bizId).single(),
+      supabase.from('businesses').select('id, name, phone, country, logo, pos_config').eq('id', bizId).single(),
       supabase.from('products')
         .select('id, business_id, name, description, price, stock, image, category, rating, discount_percent, active')
         .eq('business_id', bizId)
@@ -57,9 +57,18 @@ router.get('/public-shop', async (req, res) => {
       return res.status(404).json({ error: 'Negocio no encontrado' });
     }
 
+    const posCfg = (bizRes.data.pos_config && typeof bizRes.data.pos_config === 'object') ? bizRes.data.pos_config : {};
+    const categoryImages = (posCfg.category_images && typeof posCfg.category_images === 'object') ? posCfg.category_images : {};
     const activeProducts = (prodRes.data || []).filter(p => p.active !== false);
     return res.status(200).json({
-      business: bizRes.data,
+      business: {
+        id: bizRes.data.id,
+        name: bizRes.data.name,
+        phone: bizRes.data.phone,
+        country: bizRes.data.country,
+        logo: bizRes.data.logo,
+        category_images: categoryImages
+      },
       products: activeProducts
     });
   } catch (err) {
