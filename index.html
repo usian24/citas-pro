@@ -992,43 +992,31 @@
       border-color: rgba(255, 255, 255, 0.14);
     }
 
-    .dir-workspace {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-      align-items: start;
+    .dir-search-wrap {
+      position: relative;
+      width: 100%;
     }
-    @media (min-width: 900px) {
-      .dir-workspace {
-        grid-template-columns: 1fr 1.15fr;
-        gap: 24px;
-      }
-    }
-    .dir-list-panel {
-      border: 1px solid var(--aib-border);
-      border-radius: 5px;
+    .dir-search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 600;
       background: var(--aib-surface);
-      overflow: hidden;
-    }
-    .dir-list-hdr {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--aib-border);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--aib-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .dir-results-list {
-      max-height: 360px;
+      border: 1px solid var(--aib-border-strong);
+      border-radius: 5px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22);
+      max-height: 300px;
       overflow-y: auto;
+      display: none;
     }
-    .dir-biz-row {
+    .dir-search-dropdown.on { display: block; }
+    .dir-drop-item {
       width: 100%;
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border: none;
       border-bottom: 1px solid var(--aib-border);
       background: transparent;
@@ -1036,138 +1024,45 @@
       text-align: left;
       font-family: inherit;
       cursor: pointer;
-      transition: background 0.15s ease;
+      text-decoration: none;
+      box-sizing: border-box;
     }
-    .dir-biz-row:last-child { border-bottom: none; }
-    .dir-biz-row:hover { background: var(--aib-stone); }
-    .dir-biz-row.is-selected {
-      background: rgba(37, 99, 235, 0.08);
-      box-shadow: inset 3px 0 0 #2563EB;
-    }
-    .dir-biz-thumb {
-      width: 44px;
-      height: 44px;
+    .dir-drop-item:last-child { border-bottom: none; }
+    .dir-drop-item:hover { background: var(--aib-stone); }
+    .dir-drop-thumb {
+      width: 40px;
+      height: 40px;
       border-radius: 5px;
       object-fit: cover;
       flex-shrink: 0;
       background: var(--aib-stone);
     }
-    .dir-biz-meta { flex: 1; min-width: 0; }
-    .dir-biz-title {
-      font-size: 14px;
+    .dir-drop-meta { flex: 1; min-width: 0; }
+    .dir-drop-name {
+      font-size: 13.5px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .dir-biz-sub {
-      font-size: 12px;
+    .dir-drop-loc {
+      font-size: 11.5px;
       color: var(--aib-muted);
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .dir-active-tag {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 3px 7px;
-      border-radius: 4px;
-      background: var(--aib-stone);
-      color: var(--aib-ink-2);
-      flex-shrink: 0;
-    }
-    .dir-empty {
-      padding: 26px 18px;
-      font-size: 13px;
-      color: var(--aib-muted);
-      line-height: 1.6;
-    }
-
-    .dir-detail-card {
-      border: 1px solid var(--aib-border);
-      border-radius: 5px;
-      background: var(--aib-surface);
-      overflow: hidden;
-    }
-    .dir-detail-empty {
-      padding: 28px 22px;
-    }
-    .dir-detail-media {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 240px;
-      background: var(--aib-stone);
-      overflow: hidden;
-    }
-    .dir-detail-media img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-    }
-    .dir-detail-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 4px 8px;
-      border-radius: 4px;
-      background: rgba(17, 19, 24, 0.86);
-      color: #FFFFFF;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .dir-detail-body {
-      padding: 18px;
-    }
-    .dir-detail-name {
-      margin: 4px 0 4px;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--aib-ink);
-    }
-    .dir-detail-loc {
-      font-size: 13px;
-      color: var(--aib-muted);
-      margin-bottom: 14px;
-    }
-    .dir-hours-title {
+    .dir-drop-go {
       font-size: 11.5px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--aib-ink-2);
-      margin-bottom: 8px;
-    }
-    .dir-hours-title span {
       color: var(--aib-blue);
+      flex-shrink: 0;
     }
-    .dir-hours-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      border-top: 1px solid var(--aib-border);
-      margin-bottom: 16px;
-    }
-    .dir-hour-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 0;
-      font-size: 12.5px;
-      border-bottom: 1px solid var(--aib-border);
-    }
-    .dir-hour-item.is-closed {
-      opacity: 0.55;
-    }
-    .dir-detail-actions {
-      display: flex;
-      gap: 10px;
+    .dir-drop-empty {
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--aib-muted);
     }
   </style>
 </head>
@@ -1341,7 +1236,10 @@
 
         <div class="dir-filter-bar">
           <select id="dir-country-select" class="dir-select" aria-label="Filtrar por país"></select>
-          <input id="dir-search-input" class="dir-input" type="search" placeholder="Buscar por nombre de barbería, estudio o ciudad..." autocomplete="off"/>
+          <div class="dir-search-wrap">
+            <input id="dir-search-input" class="dir-input" type="search" placeholder="Buscar por nombre de barbería, estudio o ciudad..." autocomplete="off"/>
+            <div id="dir-search-dropdown" class="dir-search-dropdown" role="listbox" aria-label="Resultados de negocios activos"></div>
+          </div>
         </div>
 
         <div id="dir-country-chips" class="dir-chips"></div>
@@ -1354,14 +1252,6 @@
             <button type="button" id="dir-zoom-reset" class="dir-map-btn">Ver mundo</button>
           </div>
           <div class="dir-map-legend" id="dir-results-count">Cargando locales activos...</div>
-        </div>
-
-        <div class="dir-workspace">
-          <div class="dir-list-panel">
-            <div class="dir-list-hdr">Coincidencias con membresía activa</div>
-            <div id="dir-results-list" class="dir-results-list"></div>
-          </div>
-          <div id="dir-detail-card" class="dir-detail-card"></div>
         </div>
       </div>
     </section>
@@ -1489,7 +1379,7 @@
   <script src="/assets/js/web-shell.js?v=6"></script>
   <script src="/assets/js/config-pais.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="/assets/js/directory-map.js?v=3"></script>
+  <script src="/assets/js/directory-map.js?v=4"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var urlParams = new URLSearchParams(window.location.search);

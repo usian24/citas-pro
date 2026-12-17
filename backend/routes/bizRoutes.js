@@ -43,35 +43,71 @@ const CITY_COORDS = {
   tortosa: [40.8126, 0.5214],
   valencia: [39.4699, -0.3763],
   sevilla: [37.3891, -5.9845],
+  malaga: [36.7213, -4.4214],
+  bilbao: [43.2630, -2.9350],
+  zaragoza: [41.6488, -0.8891],
+  alicante: [38.3452, -0.4810],
+  murcia: [37.9922, -1.1307],
+  palma: [39.5696, 2.6502],
   lima: [-12.0464, -77.0428],
   huanuco: [-9.9306, -76.2422],
   cusco: [-13.5319, -71.9675],
   arequipa: [-16.4090, -71.5375],
   trujillo: [-8.1116, -79.0287],
+  piura: [-5.1945, -80.6328],
+  chiclayo: [-6.7714, -79.8409],
+  huancayo: [-12.0651, -75.2049],
+  iquitos: [-3.7437, -73.2516],
+  tacna: [-18.0146, -70.2536],
   bogota: [4.7110, -74.0721],
   medellin: [6.2476, -75.5658],
   cali: [3.4516, -76.5320],
+  barranquilla: [10.9685, -74.7813],
+  cartagena: [10.3910, -75.4794],
   cdmx: [19.4326, -99.1332],
+  ciudadmexico: [19.4326, -99.1332],
   mexico: [19.4326, -99.1332],
   monterrey: [25.6866, -100.3161],
   guadalajara: [20.6597, -103.3496],
+  puebla: [19.0414, -98.2063],
+  tijuana: [32.5149, -117.0382],
+  cancun: [21.1619, -86.8515],
   santiago: [-33.4489, -70.6693],
+  valparaiso: [-33.0472, -71.6127],
   buenosaires: [-34.6037, -58.3816],
+  cordoba: [-31.4201, -64.1888],
+  rosario: [-32.9442, -60.6505],
+  mendoza: [-32.8895, -68.8458],
   quito: [-0.1807, -78.4678],
   guayaquil: [-2.1710, -79.9224],
+  santodomingo: [18.4861, -69.9312],
+  caracas: [10.4806, -66.9036],
   miami: [25.7617, -80.1918],
   newyork: [40.7128, -74.0060],
+  losangeles: [34.0522, -118.2437],
+  chicago: [41.8781, -87.6298],
+  houston: [29.7604, -95.3698],
   paris: [48.8566, 2.3522],
+  lyon: [45.7640, 4.8357],
+  marseille: [43.2965, 5.3698],
   berlin: [52.5200, 13.4050],
+  munich: [48.1351, 11.5820],
+  hamburg: [53.5511, 9.9937],
   varsovia: [52.2297, 21.0122],
   warsaw: [52.2297, 21.0122],
+  krakow: [50.0647, 19.9450],
   lisboa: [38.7223, -9.1393],
   lisbon: [38.7223, -9.1393],
+  porto: [41.1579, -8.6291],
   saopaulo: [-23.5505, -46.6333],
   rio: [-22.9068, -43.1729],
+  riodejaneiro: [-22.9068, -43.1729],
   london: [51.5072, -0.1276],
+  londres: [51.5072, -0.1276],
   dublin: [53.3498, -6.2603],
-  johannesburg: [-26.2041, 28.0473]
+  johannesburg: [-26.2041, 28.0473],
+  capetown: [-33.9249, 18.4241],
+  amsterdam: [52.3676, 4.9041]
 };
 
 function _hashOffset(seedStr, mod) {
@@ -84,69 +120,15 @@ function _hashOffset(seedStr, mod) {
   return ((h >>> 0) % 1000) / 1000 * mod - (mod / 2);
 }
 
-const _geoCache = new Map();
-
-async function geocodeAddressFallback(biz) {
+function geoLocateInstant(biz) {
   const country = String(biz.country || 'ES').toUpperCase();
   const city = String(biz.city || '').trim();
-  const addr = String(biz.addr || '').trim();
-  const cacheKey = `${country}|${city.toLowerCase()}|${addr.toLowerCase()}`;
-  if (_geoCache.has(cacheKey)) return _geoCache.get(cacheKey);
-
   const normCity = city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
-  const normAddr = addr.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const looksLikeUrbanStreet = /\b(av|avenida|jr|jiron|calle|psj|pasaje|plaza|blvd|rua|street|st|ave|carrer|cl)\b|\d{2,}/.test(normAddr);
-
-  // Si conocemos el centro urbano de la ciudad y la dirección no especifica vía urbana exacta, usar el casco urbano real
-  if (CITY_COORDS[normCity] && !looksLikeUrbanStreet) {
-    const cityBase = CITY_COORDS[normCity];
-    const urbanCoords = {
-      lat: +(cityBase[0] + _hashOffset(biz.id + '_lat', 0.006)).toFixed(5),
-      lng: +(cityBase[1] + _hashOffset(biz.id + '_lng', 0.006)).toFixed(5)
-    };
-    _geoCache.set(cacheKey, urbanCoords);
-    return urbanCoords;
-  }
-
-  const baseFallback = CITY_COORDS[normCity] || COUNTRY_COORDS[country] || [20, -20];
-
-  if (city || addr) {
-    const queries = [];
-    if (addr && city && looksLikeUrbanStreet) queries.push(`${addr}, ${city}, ${country}`);
-    if (city) queries.push(`${city}, ${country}`);
-    for (const q of queries) {
-      try {
-        const ac = new AbortController();
-        const timer = setTimeout(() => ac.abort(), 1400);
-        const r = await fetch(
-          'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q),
-          {
-            signal: ac.signal,
-            headers: { 'User-Agent': 'AIBookingDirectory/1.0 (https://citasproonline.com)' }
-          }
-        );
-        clearTimeout(timer);
-        if (r.ok) {
-          const arr = await r.json();
-          if (Array.isArray(arr) && arr[0] && arr[0].lat && arr[0].lon) {
-            const coords = {
-              lat: +(parseFloat(arr[0].lat) + _hashOffset(biz.id + '_lat', 0.006)).toFixed(5),
-              lng: +(parseFloat(arr[0].lon) + _hashOffset(biz.id + '_lng', 0.006)).toFixed(5)
-            };
-            _geoCache.set(cacheKey, coords);
-            return coords;
-          }
-        }
-      } catch (e) {}
-    }
-  }
-
-  const fallback = {
-    lat: +(baseFallback[0] + _hashOffset(biz.id + '_lat', 0.008)).toFixed(5),
-    lng: +(baseFallback[1] + _hashOffset(biz.id + '_lng', 0.008)).toFixed(5)
+  const base = CITY_COORDS[normCity] || COUNTRY_COORDS[country] || [20, -20];
+  return {
+    lat: +(base[0] + _hashOffset(biz.id + '_lat', 0.006)).toFixed(5),
+    lng: +(base[1] + _hashOffset(biz.id + '_lng', 0.006)).toFixed(5)
   };
-  _geoCache.set(cacheKey, fallback);
-  return fallback;
 }
 
 function isBusinessMembershipActive(biz) {
@@ -201,8 +183,8 @@ router.get('/public-directory', async (req, res) => {
       return true;
     });
 
-    const filtered = await Promise.all(filteredRaw.map(async (b) => {
-      const coords = await geocodeAddressFallback(b);
+    const filtered = filteredRaw.map((b) => {
+      const coords = geoLocateInstant(b);
       return {
         id: b.id,
         name: b.name || 'Negocio',
@@ -217,7 +199,7 @@ router.get('/public-directory', async (req, res) => {
         lat: coords.lat,
         lng: coords.lng
       };
-    }));
+    });
 
     return res.status(200).json({
       businesses: filtered,
@@ -608,6 +590,9 @@ router.get('/get-biz', optionalAuth, async (req, res) => {
       };
     }) : [];
 
+    const coords = geoLocateInstant(biz);
+    biz.lat = coords.lat;
+    biz.lng = coords.lng;
     return res.status(200).json(biz);
 
   } catch (err) {

@@ -2,8 +2,7 @@
 
 /* ══════════════════════════════════════════════════
    DIRECTORY-MAP.JS — Mapa real tipo Google Maps / Booksy con Leaflet
-   Pines tipo gota con foto circular de la barbería + etiqueta de ubicación
-   Conectado a /api/public-directory (solo membresías vigentes)
+   Pines tipo gota con foto circular + redirección a /negocio?id=<id>
    ══════════════════════════════════════════════════ */
 (function () {
   var COUNTRIES = [
@@ -34,7 +33,6 @@
     countriesCount: {},
     selectedCountry: 'ALL',
     searchQuery: '',
-    selectedBizId: null,
     loaded: false,
     error: ''
   };
@@ -42,7 +40,6 @@
   var map = null;
   var tileLayer = null;
   var markersLayer = null;
-  var currentTileTheme = null;
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -77,35 +74,13 @@
     return [cityFmt, cName].filter(Boolean).join(', ');
   }
 
-  function parseHorarioRows(rawHorario) {
-    var weekOrder = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-    var arr = Array.isArray(rawHorario) ? rawHorario : [];
-    if (!arr.length && rawHorario && typeof rawHorario === 'object') {
-      var mapKeys = { lun: 'Lunes', mar: 'Martes', mie: 'Miércoles', jue: 'Jueves', vie: 'Viernes', sab: 'Sábado', dom: 'Domingo' };
-      Object.keys(mapKeys).forEach(function (k) {
-        var d = rawHorario[k];
-        if (!d) return;
-        var r0 = Array.isArray(d.ranges) && d.ranges[0] ? d.ranges[0] : {};
-        arr.push({
-          day: mapKeys[k],
-          open: !!(d.open || d.on),
-          from1: d.from1 || d.from || r0.open || '09:00',
-          to1: d.to1 || d.to || r0.close || '20:00',
-          hasBreak: !!d.hasBreak,
-          from2: d.from2 || '',
-          to2: d.to2 || ''
-        });
-      });
-    }
-    var byDay = {};
-    arr.forEach(function (h) { if (h && h.day) byDay[h.day] = h; });
-    return weekOrder.map(function (day) {
-      var h = byDay[day];
-      if (!h || !h.open) return { day: day, open: false, text: 'Cerrado' };
-      var t = (h.from1 || h.from || '09:00') + ' – ' + (h.to1 || h.to || '20:00');
-      if (h.hasBreak && h.from2 && h.to2) t += ' · ' + h.from2 + ' – ' + h.to2;
-      return { day: day, open: true, text: t };
-    });
+  function businessUrl(bizId) {
+    return '/negocio?id=' + encodeURIComponent(bizId);
+  }
+
+  function openBusinessPage(bizId) {
+    if (!bizId) return;
+    window.location.href = businessUrl(bizId);
   }
 
   function getFilteredBusinesses() {
@@ -120,14 +95,8 @@
     });
   }
 
-  function isDarkMode() {
-    return document.documentElement.classList.contains('dark') || document.documentElement.getAttribute('data-theme') === 'dark';
-  }
-
-  function syncTileTheme() {
-    if (!map || typeof window.L === 'undefined') return;
-    if (tileLayer) return;
-
+  function syncTileLayer() {
+    if (!map || typeof window.L === 'undefined' || tileLayer) return;
     tileLayer = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors'
@@ -182,7 +151,6 @@
         btn.addEventListener('click', function () {
           var code = btn.getAttribute('data-dir-country') || 'ALL';
           state.selectedCountry = code;
-          state.selectedBizId = null;
           flyToCountry(code);
           renderAll();
         });
@@ -191,14 +159,25 @@
   }
 
   function renderMapPins(matches) {
+    var countEl = document.getElementById('dir-results-count');
+    if (countEl) {
+      if (!state.loaded) {
+        countEl.textContent = 'Cargando locales activos...';
+      } else if (state.error) {
+        countEl.textContent = state.error;
+      } else {
+        var countryTxt = state.selectedCountry === 'ALL' ? 'todo el mundo' : countryLabel(state.selectedCountry);
+        countEl.textContent = matches.length + ' local' + (matches.length === 1 ? '' : 'es') + ' activo' + (matches.length === 1 ? '' : 's') + ' en ' + countryTxt;
+      }
+    }
+
     if (!map || !markersLayer || typeof window.L === 'undefined') return;
     markersLayer.clearLayers();
 
     matches.forEach(function (b) {
-      var selected = state.selectedBizId === b.id;
       var thumb = safeImg(b.logo || b.cover);
       var nicePlace = formatNicePlace(b);
-      var pinHtml = '<div class="aib-pin-anchor' + (selected ? ' is-selected' : '') + '">'
+      var pinHtml = '<div class="aib-pin-anchor" title="Ver ficha de ' + esc(b.name) + '">'
         + '  <div class="aib-pin-drop">'
         + '    <div class="aib-pin-drop-photo"><img src="' + esc(thumb) + '" alt="' + esc(b.name) + '"/></div>'
         + '  </div>'
@@ -217,141 +196,85 @@
 
       var marker = window.L.marker([parseFloat(b.lat) || 0, parseFloat(b.lng) || 0], {
         icon: icon,
-        zIndexOffset: selected ? 500 : 100
+        zIndexOffset: 200
       });
       marker.on('click', function () {
-        selectBusiness(b.id, true);
+        openBusinessPage(b.id);
       });
       marker.addTo(markersLayer);
     });
   }
 
-  function renderResultsList(matches) {
-    var listEl = document.getElementById('dir-results-list');
-    var countEl = document.getElementById('dir-results-count');
-    if (!listEl) return;
+  function renderSearchDropdown(matches) {
+    var dd = document.getElementById('dir-search-dropdown');
+    var input = document.getElementById('dir-search-input');
+    if (!dd || !input) return;
 
-    if (countEl) {
-      var countryTxt = state.selectedCountry === 'ALL' ? 'todo el mundo' : countryLabel(state.selectedCountry);
-      countEl.textContent = matches.length + ' local' + (matches.length === 1 ? '' : 'es') + ' activo' + (matches.length === 1 ? '' : 's') + ' en ' + countryTxt;
-    }
-
-    if (!state.loaded) {
-      listEl.innerHTML = '<div class="dir-empty">Cargando locales activos con membresía vigente...</div>';
+    var hasQuery = state.searchQuery.trim().length > 0;
+    if (!hasQuery) {
+      dd.classList.remove('on');
+      dd.innerHTML = '';
       return;
     }
 
-    if (state.error) {
-      listEl.innerHTML = '<div class="dir-empty">' + esc(state.error) + '</div>';
+    if (!state.loaded) {
+      dd.innerHTML = '<div class="dir-drop-empty">Cargando locales activos...</div>';
+      dd.classList.add('on');
       return;
     }
 
     if (!matches.length) {
-      listEl.innerHTML = '<div class="dir-empty">'
-        + '<div style="font-weight:700;color:var(--aib-ink);margin-bottom:6px">Sin locales activos para esta búsqueda</div>'
-        + '<div>Solo aparecen negocios con membresía activa vigente. ¿Tienes una barbería o estudio aquí? <a href="/app?action=register" style="color:var(--aib-blue);font-weight:700;text-decoration:underline">Activa tu prueba gratis</a>.</div>'
-        + '</div>';
+      dd.innerHTML = '<div class="dir-drop-empty">No encontramos locales con membresía activa que coincidan con tu búsqueda.</div>';
+      dd.classList.add('on');
       return;
     }
 
-    listEl.innerHTML = matches.map(function (b) {
-      var selected = state.selectedBizId === b.id;
+    dd.innerHTML = matches.slice(0, 8).map(function (b) {
       var thumb = safeImg(b.logo || b.cover);
       var loc = formatNicePlace(b);
-      return '<button type="button" class="dir-biz-row' + (selected ? ' is-selected' : '') + '" data-biz-id="' + esc(b.id) + '">'
-        + '<img class="dir-biz-thumb" src="' + esc(thumb) + '" alt="' + esc(b.name) + '" loading="lazy"/>'
-        + '<div class="dir-biz-meta">'
-        + '  <div class="dir-biz-title">' + esc(b.name) + '</div>'
-        + '  <div class="dir-biz-sub">' + esc(b.type || 'Barbería & Estudio') + (loc ? ' · ' + esc(loc) : '') + '</div>'
+      return '<a class="dir-drop-item" href="' + esc(businessUrl(b.id)) + '" data-biz-id="' + esc(b.id) + '">'
+        + '<img class="dir-drop-thumb" src="' + esc(thumb) + '" alt="' + esc(b.name) + '" loading="lazy"/>'
+        + '<div class="dir-drop-meta">'
+        + '  <div class="dir-drop-name">' + esc(b.name) + '</div>'
+        + '  <div class="dir-drop-loc">' + esc(b.type || 'Barbería & Estudio') + (loc ? ' · ' + esc(loc) : '') + '</div>'
         + '</div>'
-        + '<span class="dir-active-tag">Activo</span>'
-        + '</button>';
+        + '<span class="dir-drop-go">Ver ficha →</span>'
+        + '</a>';
     }).join('');
-
-    listEl.querySelectorAll('.dir-biz-row').forEach(function (row) {
-      row.addEventListener('click', function () {
-        selectBusiness(row.getAttribute('data-biz-id'), true);
-      });
-    });
-  }
-
-  function renderBusinessDetail(matches) {
-    var box = document.getElementById('dir-detail-card');
-    if (!box) return;
-
-    var biz = matches.find(function (b) { return b.id === state.selectedBizId; }) || null;
-    if (!biz) {
-      box.innerHTML = '<div class="dir-detail-empty">'
-        + '<div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--aib-blue);margin-bottom:6px">Vista previa del local</div>'
-        + '<div style="font-size:15px;font-weight:700;color:var(--aib-ink);margin-bottom:6px">Selecciona un indicador en el mapa o de la lista</div>'
-        + '<p style="margin:0;font-size:13.5px;color:var(--aib-muted);line-height:1.55">Al tocar cualquier barbería o estudio activo verás su foto principal, su ubicación, los días que opera y sus horarios disponibles.</p>'
-        + '</div>';
-      return;
-    }
-
-    var heroPhoto = safeImg(biz.cover || biz.logo);
-    var nicePlace = formatNicePlace(biz);
-    var fullLoc = [biz.addr, nicePlace].filter(Boolean).join(' · ');
-    var rows = parseHorarioRows(biz.horario);
-    var openDays = rows.filter(function (r) { return r.open; }).map(function (r) { return r.day.slice(0, 3); });
-    var daysLine = openDays.length ? openDays.join(' · ') : 'Consultar horarios en el portal';
-
-    box.innerHTML = '<div class="dir-detail-inner">'
-      + '<div class="dir-detail-media">'
-      + '  <img src="' + esc(heroPhoto) + '" alt="' + esc(biz.name) + '"/>'
-      + '  <span class="dir-detail-badge">Membresía activa</span>'
-      + '</div>'
-      + '<div class="dir-detail-body">'
-      + '  <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--aib-blue)">' + esc(biz.type || 'Barbería & Estudio') + '</div>'
-      + '  <h3 class="dir-detail-name">' + esc(biz.name) + '</h3>'
-      + (fullLoc ? '  <div class="dir-detail-loc">' + esc(fullLoc) + '</div>' : '')
-      + '  <div class="dir-hours-title">Días de operación: <span>' + esc(daysLine) + '</span></div>'
-      + '  <div class="dir-hours-grid">'
-      +      rows.map(function (r) {
-        return '<div class="dir-hour-item' + (r.open ? '' : ' is-closed') + '">'
-          + '<span>' + esc(r.day) + '</span>'
-          + '<strong>' + esc(r.text) + '</strong>'
-          + '</div>';
-      }).join('')
-      + '  </div>'
-      + '  <div class="dir-detail-actions">'
-      + '    <a href="/app#b/' + encodeURIComponent(biz.id) + '" class="aib-btn-crystal-blue" style="flex:1;justify-content:center;text-align:center">Ver mini-web y reservar →</a>'
-      + '  </div>'
-      + '</div>'
-      + '</div>';
-  }
-
-  function selectBusiness(id, shouldFocusPin) {
-    state.selectedBizId = id || null;
-    var matches = getFilteredBusinesses();
-    var target = matches.find(function (b) { return b.id === id; });
-    if (shouldFocusPin && target) flyToBusiness(target);
-    renderMapPins(matches);
-    renderResultsList(matches);
-    renderBusinessDetail(matches);
+    dd.classList.add('on');
   }
 
   function renderAll() {
     var matches = getFilteredBusinesses();
-    if (state.selectedBizId && !matches.some(function (b) { return b.id === state.selectedBizId; })) {
-      state.selectedBizId = null;
-    }
     renderCountrySelectAndChips();
     renderMapPins(matches);
-    renderResultsList(matches);
-    renderBusinessDetail(matches);
+    renderSearchDropdown(matches);
+  }
+
+  async function fetchDirectoryPayload() {
+    var endpoints = ['/api/public-directory'];
+    if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+      if (window.location.port && window.location.port !== '3000') {
+        endpoints.push('http://127.0.0.1:3000/api/public-directory');
+      }
+    }
+    for (var i = 0; i < endpoints.length; i++) {
+      try {
+        var res = await fetch(endpoints[i], { cache: 'no-store' });
+        if (res.ok) return await res.json();
+      } catch (err) {}
+    }
+    throw new Error('No se pudo conectar con /api/public-directory');
   }
 
   async function loadDirectory() {
     try {
-      var res = await fetch('/api/public-directory', { cache: 'no-store' });
-      if (!res.ok) throw new Error('No se pudo cargar el directorio');
-      var payload = await res.json();
+      var payload = await fetchDirectoryPayload();
       state.allBusinesses = Array.isArray(payload.businesses) ? payload.businesses : [];
       state.countriesCount = (payload.countries && typeof payload.countries === 'object') ? payload.countries : {};
       state.loaded = true;
+      state.error = '';
       renderAll();
-      // Si todos los locales iniciales pertenecen a un solo país, centrar suavemente ahí
       if (state.allBusinesses.length > 0 && state.selectedCountry === 'ALL') {
         var uniqCountries = Array.from(new Set(state.allBusinesses.map(function (b) { return b.country; })));
         if (uniqCountries.length === 1) {
@@ -360,7 +283,7 @@
       }
     } catch (e) {
       state.loaded = true;
-      state.error = 'Directorio disponible al conectar con el servidor.';
+      state.error = 'Mapa activo en espera de conexión';
       renderAll();
     }
   }
@@ -375,25 +298,20 @@
         scrollWheelZoom: false
       });
       markersLayer = window.L.layerGroup().addTo(map);
-      syncTileTheme();
-
-      if (typeof MutationObserver === 'function') {
-        var obs = new MutationObserver(syncTileTheme);
-        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-      }
+      syncTileLayer();
     }
 
     var countrySelect = document.getElementById('dir-country-select');
     if (countrySelect) {
       countrySelect.addEventListener('change', function () {
         state.selectedCountry = countrySelect.value || 'ALL';
-        state.selectedBizId = null;
         flyToCountry(state.selectedCountry);
         renderAll();
       });
     }
 
     var searchInput = document.getElementById('dir-search-input');
+    var dropdown = document.getElementById('dir-search-dropdown');
     if (searchInput) {
       searchInput.addEventListener('input', function () {
         state.searchQuery = searchInput.value || '';
@@ -412,7 +330,25 @@
         }
         renderAll();
       });
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          var matches = getFilteredBusinesses();
+          if (state.searchQuery.trim() && matches.length > 0) {
+            e.preventDefault();
+            openBusinessPage(matches[0].id);
+          }
+        }
+      });
+      searchInput.addEventListener('focus', function () {
+        if (state.searchQuery.trim()) renderSearchDropdown(getFilteredBusinesses());
+      });
     }
+
+    document.addEventListener('click', function (e) {
+      if (!dropdown || !searchInput) return;
+      if (dropdown.contains(e.target) || e.target === searchInput) return;
+      dropdown.classList.remove('on');
+    });
 
     var btnZoomIn = document.getElementById('dir-zoom-in');
     var btnZoomOut = document.getElementById('dir-zoom-out');
@@ -421,7 +357,6 @@
     if (btnZoomOut) btnZoomOut.addEventListener('click', function () { if (map) map.zoomOut(); });
     if (btnReset) btnReset.addEventListener('click', function () {
       state.selectedCountry = 'ALL';
-      state.selectedBizId = null;
       if (searchInput) searchInput.value = '';
       state.searchQuery = '';
       flyToCountry('ALL');

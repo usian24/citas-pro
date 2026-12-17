@@ -51,6 +51,7 @@
     if (!path || path === '/' || path.endsWith('/index') || path.endsWith('/index.html')) return 'index';
     if (path.endsWith('/para-quien') || path.endsWith('/para-quien.html')) return 'para-quien';
     if (path.endsWith('/nosotros') || path.endsWith('/nosotros.html')) return 'nosotros';
+    if (path.endsWith('/negocio') || path.endsWith('/negocio.html')) return 'negocio';
     if (path.endsWith('/tienda') || path.endsWith('/tienda.html')) return 'tienda';
     if (path.endsWith('/privacidad') || path.endsWith('/privacidad.html')) return 'privacidad';
     if (path.endsWith('/reembolsos') || path.endsWith('/reembolsos.html')) return 'reembolsos';
