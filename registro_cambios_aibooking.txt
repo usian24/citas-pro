@@ -23,7 +23,7 @@ Fecha: 2026-12-16
 - index.html:
   Rediseño completo estilo campaña full-bleed (whoiselijah.com) con título principal "AI BOOKING" en SVG con aparición inicial letra por letra, escena fotográfica interna más rápida, destello tipo serpiente cada 2.7s, botones azules cristalinos translúcidos (rgba + blur) y acceso directo a "Iniciar sesión" (/app?action=login) y "Comenzar gratis" (/app?action=register).
 - assets/js/web-shell.js:
-  Header y Footer compartidos idénticamente en las 7 páginas públicas, botón de cambio de tema sincronizado, menú móvil tipo drawer y header limpio sin botón redundante "Reservas / Panel".
+  Header y Footer compartidos idénticamente en las 7 páginas públicas, botón de cambio de tema sincronizado, menú móvil tipo drawer, header limpio sin botón redundante "Reservas / Panel" y ocultamiento automático al hacer scroll hacia abajo.
 
 4. PÁGINAS PÚBLICAS ACTUALIZADAS (REBRAND + SEO + OG + RESPONSIVE)
 - index.html: Rebranding a AI Booking, diseño editorial nuevo, metadatos SEO/OG/favicon y preservación de precios dinámicos por país (config-pais.js).
@@ -35,11 +35,11 @@ Fecha: 2026-12-16
 - terminos.html: Rediseño editorial legal, SEO/OG/favicon y actualización a AI Booking (AIB).
 
 - app.html y assets/css/styles.css:
-  Actualizado el loader (#s-global-loader) y el portal/login (#s-portal) con el nuevo logo [AI] booking sin caja de fondo, metadatos SEO/favicon AIB, radios sobrios (8px en botones/inputs y 14px en modales #ov-login y #ov-registro, sin brillos/glows), fondo dinámico según tema (aib-hero.jpg claro / salon-bg.jpg oscuro) y adaptación responsive real con 100dvh, safe-area y espaciado compacto para que los modales de registro y login quepan completos dentro de navegadores móviles (Android Chrome / iOS Safari).
+  Actualizado el loader (#s-global-loader) y el portal/login (#s-portal) con el nuevo logo [AI] booking sin caja de fondo, metadatos SEO/favicon AIB, respetando exactamente la estética, sombras y bordes redondeados originales de Portal, Login (#ov-login) y Registro (#ov-registro), fondo dinámico según tema (aib-hero.jpg claro / salon-bg.jpg oscuro) y adaptación responsive con 100dvh y safe-area para navegadores móviles.
 - assets/js/app.js y frontend/components/modals.html:
   Soporte directo por URL para abrir #ov-registro (?action=register) desde botones "Comenzar gratis / Crear cuenta / Planes" y #ov-login (?action=login) desde botones "Entrar / Iniciar sesión", más textos actualizados a "AI Booking".
-- server.js:
-  Rutas limpias equivalentes a Vercel (/app, /tienda, /nosotros, /para-quien, /privacidad, /reembolsos, /terminos) para que la navegación local funcione igual que en producción.
+- frontend/views/booking-portal.html, assets/js/client-portal.js y assets/js/cliente-tienda.js:
+  Conservado intacto el portal inicial superior de cada negocio (#b/<id>) sin líneas de corte ni etiquetas extra; al hacer scroll muestra la mini-web editorial con título único "AI BOOKING × <Negocio>", servicios rotando en carrusel continuo tipo tren (al tocar uno abre ventana flotante #ov-bp-detail con su detalle completo y reserva directa), ruleta circular automática de barberos (al tocar uno abre ventana flotante encima con su perfil y etiquetas de servicios sin alargar la página), resumen compacto de horarios desplegable al clic, tienda enlazada al detalle de producto y ocultamiento total de secciones vacías.
 
 5. SKILL INTERNA DEL PROYECTO
 - .agent/skills/ai-booking-web/SKILL.md:

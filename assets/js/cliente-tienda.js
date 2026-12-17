@@ -88,6 +88,13 @@ async function fetchTiendaPublica(bizId) {
     maxRating = Math.max(1, ...productosDB.map(p => p.rating || 0));
     _shopLoadedFromApi = true;
     inicializarTienda();
+    try {
+      const targetProd = new URLSearchParams(window.location.search).get('prod');
+      if (targetProd) {
+        const match = productosDB.find(p => String(p.id) === String(targetProd));
+        if (match) abrirModalProducto(match.id);
+      }
+    } catch (e) {}
   } catch (err) {
     console.error('Error tienda:', err);
     const biz = window.DB?.businesses?.find(b => b.id === bizId);
@@ -545,7 +552,7 @@ function mostrarToast(msg) {
 // MODAL DETALLE DE PRODUCTO
 // ════════════════════════════════════════════
 function abrirModalProducto(id) {
-  const prod = productosDB.find(p => p.id === id);
+  const prod = productosDB.find(p => String(p.id) === String(id));
   if (!prod) return;
 
   const fotos = parseFotos(prod.image);

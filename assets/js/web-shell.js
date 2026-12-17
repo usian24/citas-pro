@@ -217,9 +217,23 @@
     }
 
     var wrap = document.getElementById('aib-header-wrap');
-    if (wrap && wrap.classList.contains('is-overlay')) {
+    if (wrap) {
+      var isOverlay = wrap.classList.contains('is-overlay');
+      var lastY = window.scrollY || 0;
       var onScroll = function () {
-        wrap.classList.toggle('is-scrolled', window.scrollY > 40);
+        var y = window.scrollY || 0;
+        if (isOverlay) {
+          wrap.classList.toggle('is-scrolled', y > 40);
+        }
+        var drawerOpen = drawer && drawer.classList.contains('open');
+        if (drawerOpen || y <= 36) {
+          wrap.classList.remove('is-hidden');
+        } else if (y > lastY + 4 && y > 64) {
+          wrap.classList.add('is-hidden');
+        } else if (y < lastY - 4) {
+          wrap.classList.remove('is-hidden');
+        }
+        lastY = y;
       };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });

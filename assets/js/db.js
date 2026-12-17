@@ -146,6 +146,7 @@ function validImageType(f) {
 function sanitizeImageDataURL(url) {
   if (!url) return '';
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  if (url.startsWith('/assets/') && !url.includes('..')) return url;
   if (url.startsWith('data:image/')) return url;
   return '';
 }

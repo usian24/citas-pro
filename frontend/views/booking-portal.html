@@ -1,25 +1,881 @@
-  <button onclick="goTo('s-portal')" style="position:absolute; top:20px; left:20px; background:rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.2); backdrop-filter:blur(4px); border-radius:var(--rpill); padding:8px 16px; font-size:13px; font-weight:600; color:#fff; z-index:10; display:flex; align-items:center; gap:6px;">
+<style>
+  /* ══════════════════════════════════════════════════
+     PORTAL ORIGINAL ARRIBA + MINI-WEB EDITORIAL AL HACER SCROLL
+     Misma línea arquitectónica limpia que index.html (sin cards anidadas)
+     ══════════════════════════════════════════════════ */
+  #s-booking-portal {
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: clip;
+  }
+
+  /* Primera pantalla = Portal original limpio */
+  .bp-entry-screen {
+    position: relative;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 36px;
+  }
+  .bp-float-btn {
+    position: absolute;
+    top: max(18px, env(safe-area-inset-top));
+    background: rgba(0, 0, 0, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: var(--rpill);
+    color: #fff;
+    z-index: 12;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+  }
+  .bp-float-btn:hover { opacity: 0.85; }
+  .bp-float-back {
+    left: 18px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    gap: 6px;
+  }
+  .bp-float-theme {
+    right: 18px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+  }
+  #bp-cover {
+    width: 100%;
+    height: 350px;
+    background-color: var(--bg);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+  }
+  @media (min-width: 720px) {
+    #bp-cover { height: 400px; }
+  }
+  .bp-cover-fade {
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    right: 0;
+    height: 260px;
+    background: linear-gradient(to bottom, transparent 0%, rgba(7, 9, 15, 0.42) 45%, var(--bg) 86%, var(--bg) 100%);
+    pointer-events: none;
+  }
+  [data-theme="light"] .bp-cover-fade {
+    background: linear-gradient(to bottom, transparent 0%, rgba(245, 245, 247, 0.45) 45%, var(--bg) 86%, var(--bg) 100%);
+  }
+  .bp-profile-core {
+    margin-top: -60px;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 22px;
+    flex: 1;
+  }
+  #bp-logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4A7FD4, #2855C8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    font-weight: 900;
+    color: #fff;
+    overflow: hidden;
+    border: 6px solid var(--bg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    margin-bottom: 16px;
+  }
+  #bp-name {
+    font-size: 28px;
+    font-weight: 900;
+    margin: 0 0 6px;
+    color: var(--text);
+  }
+  #bp-desc {
+    font-size: 14px;
+    color: var(--t2);
+    margin: 0 0 22px;
+    max-width: 480px;
+  }
+  #bp-socials {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .bp-entry-actions {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bp-scroll-cue {
+    margin-top: auto;
+    padding-top: 28px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bp-scroll-cue:hover { color: var(--text); }
+
+  /* ── MINI-WEB EDITORIAL AL HACER SCROLL (estilo index.html, cero cards anidadas) ── */
+  .bp-container {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 clamp(18px, 4vw, 44px);
+  }
+
+  /* Banner full-bleed colaboración AI BOOKING × LOCAL */
+  .bp-collab-hero {
+    position: relative;
+    min-height: clamp(380px, 58vh, 560px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #FFFFFF;
+    background: #141416;
+    overflow: hidden;
+  }
+  .bp-collab-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  .bp-collab-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 14, 18, 0.56);
+  }
+  .bp-collab-inner {
+    position: relative;
+    z-index: 2;
+    padding: clamp(56px, 8vw, 96px) 0;
+  }
+  .bp-collab-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #93C5FD;
+    margin-bottom: 14px;
+  }
+  .bp-collab-title {
+    font-size: clamp(2rem, 5.5vw, 4.1rem);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    margin: 0 auto 16px;
+    max-width: 920px;
+    color: #FFFFFF;
+  }
+  .bp-collab-sub {
+    font-size: clamp(0.96rem, 1.4vw, 1.12rem);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 600px;
+    padding: 0 8px;
+    margin: 0 auto 30px;
+  }
+  .bp-metrics-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 720px;
+    margin: 0 auto;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  @media (min-width: 640px) {
+    .bp-metrics-row { grid-template-columns: repeat(4, 1fr); }
+  }
+  .bp-metric-num {
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+  }
+  .bp-metric-lbl {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    margin-top: 3px;
+  }
+
+  /* Bandas editoriales alternadas (sin bordes ni tarjetas pesadas) */
+  .bp-band {
+    padding: clamp(54px, 7vw, 88px) 0;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .bp-band-alt {
+    background: #F4F3F0;
+    color: #171717;
+  }
+  html:not([data-theme="light"]) .bp-band-alt {
+    background: #14151A;
+    color: #F4F3F0;
+  }
+  .bp-band-sand {
+    background: #EAE7E0;
+    color: #171717;
+  }
+  html:not([data-theme="light"]) .bp-band-sand {
+    background: #0E1016;
+    color: #F4F3F0;
+  }
+
+  .bp-head-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: clamp(26px, 3.5vw, 40px);
+  }
+  @media (min-width: 720px) {
+    .bp-head-row {
+      flex-direction: row;
+      align-items: flex-end;
+    }
+  }
+  .bp-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  .bp-h2 {
+    font-size: clamp(1.55rem, 3.1vw, 2.55rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin: 6px 0 0;
+  }
+  .bp-editorial-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+  }
+  .bp-editorial-btn:hover { opacity: 0.7; }
+
+  /* Carrusel continuo tipo tren para Servicios (cero apilado vertical) */
+  .bp-svc-viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 6px 0 12px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  }
+  .bp-svc-viewport.is-static {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .bp-svc-train {
+    display: flex;
+    align-items: stretch;
+    gap: 18px;
+    width: max-content;
+  }
+  .bp-svc-train.is-animated {
+    animation: bpSvcTrain 26s linear infinite;
+  }
+  .bp-svc-viewport:hover .bp-svc-train.is-animated,
+  .bp-svc-train.is-paused {
+    animation-play-state: paused !important;
+  }
+  @keyframes bpSvcTrain {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .bp-train-item {
+    width: clamp(238px, 68vw, 308px);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--b);
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .bp-train-item:hover {
+    transform: translateY(-3px);
+    border-color: var(--blue);
+  }
+  .bp-train-photo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg2);
+  }
+  .bp-train-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .bp-train-item:hover .bp-train-photo img { transform: scale(1.05); }
+  .bp-train-body {
+    padding: 14px 15px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    justify-content: space-between;
+  }
+  .bp-item-clean {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+  .bp-photo-tag {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(15, 17, 22, 0.82);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+  }
+  .bp-item-top-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 2px;
+  }
+  .bp-item-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .bp-item-price {
+    font-size: 15px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--text);
+  }
+  .bp-item-sub {
+    font-size: 12.5px;
+    color: var(--t2);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bp-item-cta {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  /* Ventana flotante de detalle (Servicio / Perfil de Barbero) */
+  #ov-bp-detail .modal {
+    padding: 20px;
+    max-width: 420px;
+    border-radius: 22px;
+  }
+  .bp-det-hero {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg2);
+    margin-bottom: 14px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .bp-det-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .bp-det-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .bp-det-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bblue);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Lookbook de Productos (sin cajas/bordes alrededor, 2 cols móvil -> 4 cols desktop) */
+  .bp-shop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(18px, 2.6vw, 28px) clamp(12px, 2vw, 22px);
+  }
+  @media (min-width: 820px) {
+    .bp-shop-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .bp-shop-photo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 6px;
+    background: rgba(128, 128, 128, 0.12);
+    margin-bottom: 10px;
+  }
+  .bp-shop-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .bp-item-clean:hover .bp-shop-photo img { transform: scale(1.04); }
+
+  /* Split Equipo & Horarios sin cajas pesadas */
+  .bp-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+  .bp-split > * {
+    min-width: 0;
+  }
+  @media (min-width: 860px) {
+    .bp-split { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+  }
+  /* Ruleta circular automática de barberos + perfil expandible al hacer click */
+  .bp-reel-viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 14px 0 18px;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  }
+  .bp-reel-viewport.is-static {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .bp-reel-track {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    width: max-content;
+  }
+  .bp-reel-track.is-animated {
+    animation: bpReelSpin 18s linear infinite;
+  }
+  .bp-reel-viewport:hover .bp-reel-track.is-animated,
+  .bp-reel-track.is-paused {
+    animation-play-state: paused !important;
+  }
+  @keyframes bpReelSpin {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .bp-reel-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    padding: 4px;
+    color: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .bp-reel-av {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--blue);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid transparent;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  }
+  .bp-reel-item:hover .bp-reel-av {
+    transform: scale(1.08);
+  }
+  .bp-reel-item.is-selected .bp-reel-av {
+    transform: scale(1.18);
+    border-color: var(--blue);
+  }
+  .bp-reel-name {
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.88;
+  }
+  .bp-worker-spotlight {
+    margin-top: 14px;
+    padding: 20px 0 6px;
+    border-top: 1px solid var(--b);
+    display: none;
+    animation: bpSpotFade 0.25s ease;
+  }
+  .bp-worker-spotlight.on {
+    display: block;
+  }
+  @keyframes bpSpotFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .bp-spot-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .bp-spot-av {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .bp-spot-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .bp-spot-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--b2);
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  .bp-spot-tag:hover { border-color: var(--blue); }
+
+  /* Horarios compactos clicables (resumen de días -> abre panel al clic) */
+  .bp-hours-summary-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 0;
+    background: none;
+    border: none;
+    border-top: 1px solid var(--b);
+    border-bottom: 1px solid var(--b);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .bp-hours-panel {
+    display: none;
+    padding-top: 6px;
+  }
+  .bp-hours-panel.on {
+    display: block;
+  }
+  .bp-hour-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--b);
+    font-size: 13px;
+  }
+  .bp-hour-row.is-today {
+    color: var(--blue);
+    font-weight: 800;
+  }
+
+  /* Galería sin bordes */
+  .bp-gal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 760px) {
+    .bp-gal-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .bp-gal-photo {
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bp-gal-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Mapa en tiempo real */
+  .bp-map-box {
+    width: 100%;
+    min-height: 340px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bp-map-box iframe {
+    width: 100%;
+    height: 340px;
+    border: 0;
+    display: block;
+  }
+
+  .bp-footer-clean {
+    padding: 44px 0;
+    border-top: 1px solid var(--b);
+    text-align: center;
+  }
+</style>
+
+<!-- ══════════════════════════════════════════════════
+     1. PORTAL INICIAL NORMAL (SIN CAMBIOS NI ESTORBOS)
+     ══════════════════════════════════════════════════ -->
+<section class="bp-entry-screen">
+  <button type="button" class="bp-float-btn bp-float-back" onclick="goTo('s-portal')">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Atrás
   </button>
-  
-  <div id="bp-cover" style="width:100%; height:400px; background-size:cover; background-position:center; position:relative;">
-    <div style="position:absolute; bottom:0; left:0; right:0; height:300px; background:linear-gradient(to bottom, transparent 0%, rgba(7, 9, 15, 0.4) 40%, var(--bg) 95%, var(--bg) 100%);"></div>
+  <button type="button" class="bp-float-btn bp-float-theme" onclick="toggleTheme()" aria-label="Cambiar tema">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+
+  <div id="bp-cover">
+    <div class="bp-cover-fade"></div>
   </div>
-  
-  <div style="margin-top:-60px; position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 22px;">
-    <div id="bp-logo" style="width:120px; height:120px; border-radius:50%; background:linear-gradient(135deg,#4A7FD4,#2855C8); display:flex; align-items:center; justify-content:center; font-size:42px; font-weight:900; color:#fff; overflow:hidden; border:6px solid var(--bg); box-shadow:0 8px 24px rgba(0,0,0,0.3); margin-bottom:16px;"></div>
-    <h2 id="bp-name" style="font-size:28px; font-weight:900; margin-bottom:6px;">Nombre del Negocio</h2>
-    <p id="bp-desc" style="font-size:14px; color:var(--t2); margin-bottom:24px;"></p>
-    <div id="bp-socials" style="display:flex; gap:16px; justify-content:center; margin-bottom:32px;"></div>
-    
-    <div style="width:100%; max-width:340px; display:flex; flex-direction:column; gap:12px;">
-      <button id="bp-btn-book" class="btn btn-blue" style="font-size:16px; font-weight:800; padding:18px;">
+
+  <div class="bp-profile-core">
+    <div id="bp-logo"></div>
+    <h2 id="bp-name">Nombre del Negocio</h2>
+    <p id="bp-desc"></p>
+    <div id="bp-socials"></div>
+
+    <div class="bp-entry-actions">
+      <button id="bp-btn-book" class="btn btn-blue" style="font-size:16px;font-weight:800;padding:18px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
         Registrar cita
       </button>
-      <button id="btn-ir-tienda" class="btn btn-dark" onclick="abrirTiendaSegura()" style="font-size:16px; font-weight:800; padding:18px;">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-  Ver tienda
-</button>
+      <button id="btn-ir-tienda" class="btn btn-dark" onclick="abrirTiendaSegura()" style="font-size:16px;font-weight:800;padding:18px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        Ver tienda
+      </button>
+    </div>
+
+    <button type="button" class="bp-scroll-cue" onclick="bpScrollTo('bp-miniweb-start')">
+      <span>Explorar experiencia del local</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════
+     2. AL HACER SCROLL: MINI-WEB EDITORIAL AI BOOKING × NEGOCIO
+     ══════════════════════════════════════════════════ -->
+<section id="bp-miniweb-start" class="bp-collab-hero">
+  <img id="bp-hero-bg-img" class="bp-collab-bg" src="/assets/img/hero-bg.jpg" alt="Experiencia del negocio" loading="lazy">
+  <div class="bp-collab-scrim"></div>
+  <div class="bp-container bp-collab-inner">
+    <div class="bp-collab-kicker">
+      <span>PORTAL OFICIAL DE RESERVAS</span>
+    </div>
+    <h1 class="bp-collab-title">AI BOOKING × <span id="bp-collab-title-biz">NEGOCIO</span></h1>
+    <p id="bp-trust-line" class="bp-collab-sub"></p>
+    <div id="bp-stats-grid" class="bp-metrics-row"></div>
+  </div>
+</section>
+
+<!-- 3. SERVICIOS (LOOKBOOK LIMPIO CON PREFERENCIA DE CLIENTES — OCULTO SI NO HAY) -->
+<section id="bp-services-section" class="bp-band bp-band-alt">
+  <div class="bp-container">
+    <div class="bp-head-row">
+      <div>
+        <span class="bp-eyebrow">Menú de servicios · Reserva directa</span>
+        <h2 class="bp-h2">Los más elegidos por nuestros clientes</h2>
+      </div>
+      <button type="button" class="bp-editorial-btn" onclick="bpStartQuickBooking('', '')">Agendar ahora →</button>
+    </div>
+    <div id="bp-services-grid" class="bp-svc-viewport"></div>
+  </div>
+</section>
+
+<!-- 4. EQUIPO (RULETA CIRCULAR + VENTANA FLOTANTE AL CLIC) & HORARIOS RESUMIDOS -->
+<section id="bp-team-hours-section" class="bp-band bp-band-sand">
+  <div class="bp-container bp-split">
+    <div id="bp-team-wrap">
+      <span class="bp-eyebrow">Especialistas</span>
+      <h2 class="bp-h2" style="margin-bottom:10px">Conoce al equipo</h2>
+      <p id="bp-bio" style="font-size:14.5px;opacity:0.82;line-height:1.6;margin:0 0 14px;max-width:520px"></p>
+      <div id="bp-team-reel" class="bp-reel-viewport"></div>
+    </div>
+    <div id="bp-hours-wrap">
+      <div style="margin-bottom:12px">
+        <span class="bp-eyebrow">Horarios de atención</span>
+      </div>
+      <button type="button" id="bp-hours-toggle" class="bp-hours-summary-btn" onclick="bpToggleHoursPanel()" aria-expanded="false">
+        <div>
+          <div id="bp-hours-summary-main" style="font-size:16px;font-weight:800"></div>
+          <div id="bp-hours-summary-sub" style="font-size:12px;opacity:0.7;margin-top:3px">Toca para ver el detalle semanal</div>
+        </div>
+        <svg id="bp-hours-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;transition:transform 0.25s ease"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div id="bp-hours-panel" class="bp-hours-panel"></div>
     </div>
   </div>
+</section>
+
+<!-- 5. PRODUCTOS DE LA TIENDA (OCULTO SI NO HAY PRODUCTOS) -->
+<section id="bp-products-section" class="bp-band" style="display:none">
+  <div class="bp-container">
+    <div class="bp-head-row">
+      <div>
+        <span class="bp-eyebrow">Tienda oficial</span>
+        <h2 class="bp-h2">Productos del local</h2>
+      </div>
+      <button type="button" class="bp-editorial-btn" onclick="abrirTiendaSegura()">Ir a la tienda →</button>
+    </div>
+    <div id="bp-products-grid" class="bp-shop-grid"></div>
+  </div>
+</section>
+
+<!-- 6. GALERÍA DEL LOCAL -->
+<section id="bp-gallery-section" class="bp-band bp-band-alt" style="display:none">
+  <div class="bp-container">
+    <div class="bp-head-row">
+      <div>
+        <span class="bp-eyebrow">Nuestro espacio</span>
+        <h2 class="bp-h2">Galería del local</h2>
+      </div>
+    </div>
+    <div id="bp-gallery-grid" class="bp-gal-grid"></div>
+  </div>
+</section>
+
+<!-- 7. UBICACIÓN EN TIEMPO REAL EN GOOGLE MAPS -->
+<section id="bp-location-section" class="bp-band">
+  <div class="bp-container bp-split" style="align-items:center">
+    <div>
+      <span class="bp-eyebrow">Ubicación en tiempo real</span>
+      <h2 class="bp-h2" style="margin-bottom:14px">Cómo llegar al local</h2>
+      <div id="bp-loc-addr" style="font-size:18px;font-weight:800;line-height:1.45;margin-bottom:10px"></div>
+      <p id="bp-loc-note" style="font-size:14px;opacity:0.76;line-height:1.65;margin:0 0 24px;max-width:440px"></p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a id="bp-loc-map-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-blue" style="width:auto;padding:13px 22px;font-size:13.5px;text-decoration:none;border-radius:6px">
+          Abrir en Google Maps ↗
+        </a>
+        <a id="bp-loc-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="bp-editorial-btn" style="display:none;padding:13px 20px">
+          Escribir por WhatsApp
+        </a>
+      </div>
+    </div>
+    <div class="bp-map-box">
+      <iframe id="bp-map-frame" title="Ubicación del negocio en Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FOOTER COLABORACIÓN -->
+<footer class="bp-footer-clean bp-band-alt">
+  <div class="bp-container">
+    <div style="font-size:14px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px">
+      AI BOOKING <span style="color:var(--blue)">×</span> <span id="bp-footer-biz">NEGOCIO</span>
+    </div>
+    <p id="bp-footer-trust" style="font-size:13.5px;opacity:0.75;max-width:520px;margin:0 auto 16px;line-height:1.6"></p>
+    <div id="bp-footer-socials" style="display:none;gap:16px;justify-content:center;margin-bottom:20px"></div>
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+      <a href="/app?action=register" class="bp-editorial-btn">Crea la web de tu negocio gratis →</a>
+      <a href="/" class="bp-editorial-btn">Sobre AI Booking</a>
+    </div>
+  </div>
+</footer>
+
+<!-- VENTANA FLOTANTE DE DETALLE (SERVICIO O PERFIL DE ESPECIALISTA) -->
+<div class="ov" id="ov-bp-detail" onclick="if(event.target===this && typeof bpCloseDetail==='function') bpCloseDetail()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div id="bp-detail-body"></div>
+  </div>
+</div>

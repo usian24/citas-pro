@@ -106,6 +106,13 @@ body.aib-body {
   position: sticky;
   top: 0;
   z-index: 60;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.aib-header-wrap.is-hidden {
+  transform: translateY(-105%);
+  pointer-events: none;
 }
 
 .aib-header-wrap.is-overlay {

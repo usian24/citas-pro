@@ -96,6 +96,7 @@ function loadBizDirect(bizId) {
   }
   T('bp-name', biz.name);
   T('bp-desc', (biz.addr || '') + (biz.city ? ', ' + biz.city : '') + (biz.type ? ' · ' + biz.type : ''));
+  if (typeof renderBizMiniSite === 'function') renderBizMiniSite(biz);
 
   var coverBg = G('cl-cover-bg');
   if (coverBg) {
@@ -146,6 +147,11 @@ function loadBizDirect(bizId) {
 
   var bpSocials = G('bp-socials');
   if (bpSocials) bpSocials.innerHTML = socialsHtml;
+  var bpFooterSocials = G('bp-footer-socials');
+  if (bpFooterSocials) {
+    bpFooterSocials.innerHTML = socialsHtml;
+    bpFooterSocials.style.display = socialsHtml ? 'flex' : 'none';
+  }
   var chSocials = G('ch-socials');
   if (chSocials) chSocials.innerHTML = socialsHtml;
 
@@ -156,9 +162,7 @@ function loadBizDirect(bizId) {
     var newBtnBook = btnBook.cloneNode(true);
     btnBook.parentNode.replaceChild(newBtnBook, btnBook);
     newBtnBook.addEventListener('click', function () {
-      clGoStep(1);
-      goTo('s-client');
-      window.scrollTo(0, 0);
+      bpStartQuickBooking('', '');
     });
   }
 
@@ -213,7 +217,17 @@ function clStep2() {
   if (!email || !validEmail(email)) { if (err) { err.textContent = 'Introduce un correo electrónico válido para registrar tu Racha.'; err.style.display = 'block'; } return; }
   if (err) err.style.display = 'none';
   CSEL.clientName = name; CSEL.clientPhone = phone; CSEL.clientEmail = email;
-  buildWorkerCards(); clGoStep(2);
+  buildWorkerCards();
+  if (window._prebookTarget && window._prebookTarget.workerId) {
+    var targetWid = window._prebookTarget.workerId;
+    var hasWorker = (targetWid === '__GENERAL__' && (getBizById(CSEL.bizId).services || []).some(function (s) { return s.active !== false; }))
+      || (getBizById(CSEL.bizId).workers || []).some(function (w) { return w.active && w.id === targetWid; });
+    if (hasWorker) {
+      selectWorker(targetWid);
+      return;
+    }
+  }
+  clGoStep(2);
 }
 
 function buildWorkerCards() {
@@ -329,6 +343,14 @@ function buildServicesList(workerId) {
       CSEL.svcDur = parseInt(item.getAttribute('data-dur')) || 30;
     });
   });
+  if (window._prebookTarget && window._prebookTarget.svcName) {
+    var preName = window._prebookTarget.svcName.toLowerCase().trim();
+    var matchedItem = Array.prototype.slice.call(document.querySelectorAll('#cl-svc-list .svcitem')).find(function (el) {
+      return (el.getAttribute('data-sn') || '').toLowerCase().trim() === preName;
+    });
+    if (matchedItem) matchedItem.click();
+    window._prebookTarget = null;
+  }
 }
 
 function clStep4() {
@@ -905,3 +927,461 @@ window.findApptByToken = findApptByToken;
 window.openManageModal = openManageModal;
 window.reprogramarCita = reprogramarCita;
 window.cancelApptByToken = cancelApptByToken;
+
+/* ══════════════════════════════════════════════════
+   MINI-WEB EDITORIAL POR NEGOCIO (#s-booking-portal)
+   ══════════════════════════════════════════════════ */
+function bpScrollTo(sectionId) {
+  var el = G(sectionId);
+  if (el && typeof el.scrollIntoView === 'function') {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+window.bpScrollTo = bpScrollTo;
+
+function bpStartQuickBooking(svcName, workerId) {
+  if (svcName || workerId) {
+    window._prebookTarget = { svcName: svcName || '', workerId: workerId || '' };
+  } else {
+    window._prebookTarget = null;
+  }
+  var hint = G('cl-prebook-hint');
+  if (hint) {
+    if (svcName) {
+      hint.textContent = 'Servicio elegido: ' + svcName + ' — Ingresa tus datos para continuar.';
+      hint.style.display = 'block';
+    } else if (workerId) {
+      hint.textContent = 'Especialista seleccionado — Ingresa tus datos para agendar.';
+      hint.style.display = 'block';
+    } else {
+      hint.style.display = 'none';
+    }
+  }
+  clGoStep(1);
+  goTo('s-client');
+  window.scrollTo(0, 0);
+}
+window.bpStartQuickBooking = bpStartQuickBooking;
+
+function _bpParseProdImages(imgField) {
+  if (!imgField) return [];
+  if (Array.isArray(imgField)) return imgField.filter(Boolean);
+  var str = String(imgField).trim();
+  if (str.charAt(0) === '[') {
+    try {
+      var parsed = JSON.parse(str);
+      if (Array.isArray(parsed)) return parsed.filter(Boolean);
+    } catch (e) {}
+  }
+  return str ? [str] : [];
+}
+
+function _bpMoneyForBiz(amount, country) {
+  if (typeof window.formatMoney === 'function') {
+    return window.formatMoney(amount, country || 'ES');
+  }
+  return typeof money === 'function' ? money(amount) : ((parseFloat(amount) || 0).toFixed(2) + ' €');
+}
+
+function bpToggleHoursPanel() {
+  var panel = G('bp-hours-panel');
+  var btn = G('bp-hours-toggle');
+  var chev = G('bp-hours-chev');
+  if (!panel || !btn) return;
+  var isOpen = panel.classList.toggle('on');
+  btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  if (chev) chev.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+window.bpToggleHoursPanel = bpToggleHoursPanel;
+
+function bpSummarizeHorario(horario) {
+  var weekOrder = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  var byDay = {};
+  (horario || []).forEach(function (h) { if (h && h.day) byDay[h.day] = h; });
+  var groups = [];
+  weekOrder.forEach(function (day, idx) {
+    var h = byDay[day];
+    if (!h || !h.open) return;
+    var range = (h.from1 || h.from || '09:00') + ' – ' + (h.to1 || h.to || '20:00')
+      + ((h.hasBreak && h.from2 && h.to2) ? (' · ' + h.from2 + '–' + h.to2) : '');
+    var last = groups[groups.length - 1];
+    if (last && last.endIdx === idx - 1 && last.range === range) {
+      last.endDay = day;
+      last.endIdx = idx;
+    } else {
+      groups.push({ startDay: day, endDay: day, startIdx: idx, endIdx: idx, range: range });
+    }
+  });
+  if (!groups.length) return { main: 'Consultar horarios disponibles', extra: '' };
+  var fmt = function (g) {
+    var span = (g.startDay === g.endDay) ? g.startDay : (g.startDay + ' a ' + g.endDay);
+    return span + ' · ' + g.range;
+  };
+  var mainText = 'Abierto de ' + fmt(groups[0]);
+  if (groups[0].startDay === groups[0].endDay) mainText = 'Abierto ' + fmt(groups[0]);
+  var extraText = groups.slice(1).map(fmt).join('  |  ');
+  return { main: mainText, extra: extraText };
+}
+
+function renderBizMiniSite(biz) {
+  if (!biz) return;
+
+  T('bp-collab-title-biz', biz.name || 'Negocio');
+  T('bp-footer-biz', biz.name || 'Negocio');
+  var trustEl = G('bp-trust-line');
+  if (trustEl) trustEl.textContent = sanitizeText(biz.name || 'Este negocio') + ' confía y usa AI Booking para brindar reservas online 24/7, gestión real de equipo y compras directas en su tienda.';
+  var footerTrustEl = G('bp-footer-trust');
+  if (footerTrustEl) footerTrustEl.textContent = sanitizeText(biz.name || 'Este negocio') + ' confía y usa AI Booking para reservas online 24/7, gestión de equipo y tienda de productos.';
+
+  var bgImgEl = G('bp-hero-bg-img');
+  if (bgImgEl) {
+    var safeBg = (biz.photos && biz.photos[0]) ? sanitizeImageDataURL(biz.photos[0]) : (biz.cover ? sanitizeImageDataURL(biz.cover) : '');
+    bgImgEl.src = safeBg || '/assets/img/hero-bg.jpg';
+  }
+
+  var bioEl = G('bp-bio');
+  if (bioEl) {
+    if (biz.desc && String(biz.desc).trim()) {
+      bioEl.textContent = biz.desc;
+      bioEl.style.display = 'block';
+    } else {
+      bioEl.style.display = 'none';
+    }
+  }
+
+  // Resumen inteligente de horarios (click para abrir panel completo)
+  var dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  var nowBiz = getNowInBizTimezone(biz.country || 'ES');
+  var todayName = dayNames[nowBiz.getDay()];
+  var horario = (biz.horario && biz.horario.length) ? biz.horario : (typeof DEFAULT_HORARIO !== 'undefined' ? DEFAULT_HORARIO : []);
+
+  var schedSummary = bpSummarizeHorario(horario);
+  T('bp-hours-summary-main', schedSummary.main);
+  var schedSub = G('bp-hours-summary-sub');
+  if (schedSub) {
+    schedSub.textContent = (schedSummary.extra ? (schedSummary.extra + ' · ') : '') + 'Toca para ver el detalle semanal';
+  }
+  var hoursPanel = G('bp-hours-panel');
+  if (hoursPanel) {
+    hoursPanel.classList.remove('on');
+    hoursPanel.innerHTML = horario.map(function (h) {
+      var isToday = h.day === todayName;
+      var rangeText = h.open
+        ? ((h.from1 || h.from || '09:00') + ' – ' + (h.to1 || h.to || '20:00') + ((h.hasBreak && h.from2 && h.to2) ? (' · ' + h.from2 + '–' + h.to2) : ''))
+        : 'Cerrado';
+      return '<div class="bp-hour-row' + (isToday ? ' is-today' : '') + '">'
+        + '<span>' + san(h.day) + (isToday ? ' (Hoy)' : '') + '</span>'
+        + '<span>' + san(rangeText) + '</span>'
+        + '</div>';
+    }).join('');
+  }
+  var hoursChev = G('bp-hours-chev');
+  if (hoursChev) hoursChev.style.transform = 'rotate(0deg)';
+
+  // Contar popularidad real de citas por servicio (sin PII)
+  var apptCounts = {};
+  var totalAppts = 0;
+  function tallyAppts(list) {
+    (list || []).forEach(function (a) {
+      if (!a || a.status === 'cancelled' || !a.svc) return;
+      totalAppts++;
+      var k = String(a.svc).toLowerCase().trim();
+      apptCounts[k] = (apptCounts[k] || 0) + 1;
+    });
+  }
+  tallyAppts(biz.appointments);
+  var activeWorkers = (biz.workers || []).filter(function (w) { return w && w.active !== false; });
+  activeWorkers.forEach(function (w) { tallyAppts(w.appointments); });
+
+  // Unificar servicios activos con su preferencia real
+  var svcMap = {};
+  function registerSvcs(list, workerId) {
+    (list || []).forEach(function (s) {
+      if (!s || s.active === false || !s.name) return;
+      var k = String(s.name).toLowerCase().trim();
+      var bookings = apptCounts[k] || 0;
+      if (!svcMap[k]) {
+        svcMap[k] = {
+          name: s.name,
+          price: parseFloat(s.price) || 0,
+          dur: parseInt(s.dur, 10) || 30,
+          desc: s.desc || '',
+          photo: s.photo || '',
+          primaryWorkerId: workerId,
+          bookings: bookings
+        };
+      } else {
+        if (!svcMap[k].photo && s.photo) svcMap[k].photo = s.photo;
+        if (!svcMap[k].desc && s.desc) svcMap[k].desc = s.desc;
+      }
+    });
+  }
+  registerSvcs(biz.services, '__GENERAL__');
+  activeWorkers.forEach(function (w) { registerSvcs(w.services, w.id); });
+
+  var allSvcs = Object.keys(svcMap).map(function (k) { return svcMap[k]; }).sort(function (a, b) {
+    if (b.bookings !== a.bookings) return b.bookings - a.bookings;
+    return a.price - b.price;
+  });
+
+  // Banda resumen editorial sin cajas
+  H('bp-stats-grid',
+    '<div><div class="bp-metric-num">' + allSvcs.length + '</div><div class="bp-metric-lbl">Servicios activos</div></div>' +
+    '<div><div class="bp-metric-num">' + Math.max(1, activeWorkers.length) + '</div><div class="bp-metric-lbl">Especialistas</div></div>' +
+    '<div><div class="bp-metric-num">' + (totalAppts > 0 ? (totalAppts + '+') : '24/7') + '</div><div class="bp-metric-lbl">' + (totalAppts > 0 ? 'Citas gestionadas' : 'Agenda online') + '</div></div>' +
+    '<div><div class="bp-metric-num">100%</div><div class="bp-metric-lbl">Reserva directa</div></div>'
+  );
+
+  function bpCloseDetail() {
+    var ov = G('ov-bp-detail');
+    if (ov) ov.classList.remove('on');
+    document.querySelectorAll('#bp-team-reel .bp-reel-item').forEach(function (b) { b.classList.remove('is-selected'); });
+    var tReel = document.querySelector('#bp-team-reel .bp-reel-track');
+    if (tReel) tReel.classList.remove('is-paused');
+    var sTrain = document.querySelector('#bp-services-grid .bp-svc-train');
+    if (sTrain) sTrain.classList.remove('is-paused');
+  }
+  window.bpCloseDetail = bpCloseDetail;
+
+  function bpOpenDetailHtml(html) {
+    var ov = G('ov-bp-detail');
+    var body = G('bp-detail-body');
+    if (!ov || !body) return;
+    body.innerHTML = html;
+    ov.classList.add('on');
+  }
+
+  // Servicios en carrusel continuo tipo tren (ocultar si no hay servicios)
+  var svcSec = G('bp-services-section');
+  if (svcSec) {
+    var svcGridEl = G('bp-services-grid');
+    if (!allSvcs.length || !svcGridEl) {
+      svcSec.style.display = 'none';
+    } else {
+      svcSec.style.display = 'block';
+      var isMultiSvc = allSvcs.length > 1;
+      svcGridEl.classList.toggle('is-static', !isMultiSvc);
+      var svcFeed = isMultiSvc ? allSvcs.concat(allSvcs) : allSvcs;
+      var defaultSvcSvg = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>';
+      var cardsMarkup = svcFeed.map(function (s, idx) {
+        var realIdx = idx % allSvcs.length;
+        var imgUrl = s.photo ? sanitizeImageDataURL(s.photo) : '';
+        var media = imgUrl
+          ? '<img src="' + san(imgUrl) + '" alt="' + san(s.name) + '" loading="lazy"/>'
+          : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center">' + defaultSvcSvg + '</div>';
+        var popLabel = s.bookings > 0
+          ? ('★ ' + s.bookings + ' cliente' + (s.bookings === 1 ? ' lo elige' : 's lo eligen'))
+          : (realIdx === 0 ? '★ Recomendado' : (s.dur + ' min'));
+        return '<button type="button" class="bp-train-item" data-bp-sidx="' + realIdx + '">'
+          + '<div class="bp-train-photo">' + media + '<span class="bp-photo-tag">' + san(popLabel) + '</span></div>'
+          + '<div class="bp-train-body">'
+          + '  <div>'
+          + '    <div class="bp-item-top-line"><span class="bp-item-title">' + san(s.name) + '</span><span class="bp-item-price">' + san(_bpMoneyForBiz(s.price, biz.country)) + '</span></div>'
+          + '    <div class="bp-item-sub">' + s.dur + ' min' + (s.desc ? ' · ' + san(s.desc) : '') + '</div>'
+          + '  </div>'
+          + '  <span class="bp-item-cta">Ver detalle →</span>'
+          + '</div>'
+          + '</button>';
+      }).join('');
+      svcGridEl.innerHTML = '<div class="bp-svc-train' + (isMultiSvc ? ' is-animated' : '') + '">' + cardsMarkup + '</div>';
+
+      var svcTrain = svcGridEl.querySelector('.bp-svc-train');
+      svcGridEl.querySelectorAll('.bp-train-item').forEach(function (item) {
+        item.addEventListener('click', function () {
+          var s = allSvcs[parseInt(item.getAttribute('data-bp-sidx'), 10)];
+          if (!s) return;
+          if (svcTrain) svcTrain.classList.add('is-paused');
+          var sImg = s.photo ? sanitizeImageDataURL(s.photo) : '';
+          var hero = sImg
+            ? '<img src="' + san(sImg) + '" alt="' + san(s.name) + '"/>'
+            : defaultSvcSvg;
+          var pop = s.bookings > 0
+            ? ('★ ' + s.bookings + ' cliente' + (s.bookings === 1 ? ' lo elige' : 's lo eligen'))
+            : 'Servicio disponible';
+          bpOpenDetailHtml(
+            '<div class="mhdr" style="margin-bottom:12px"><span class="mttl">' + san(s.name) + '</span><button type="button" class="xbtn" onclick="bpCloseDetail()">×</button></div>'
+            + '<div class="bp-det-hero">' + hero + '<span class="bp-photo-tag">' + san(pop) + '</span></div>'
+            + '<div class="bp-det-chips">'
+            + '  <span class="bp-det-chip">' + san(_bpMoneyForBiz(s.price, biz.country)) + '</span>'
+            + '  <span class="bp-det-chip">' + s.dur + ' minutos</span>'
+            + '</div>'
+            + '<p style="font-size:13.5px;color:var(--t2);line-height:1.6;margin:0 0 18px">' + san(s.desc || ('Atención profesional en ' + (biz.name || 'nuestro local') + ' con reserva directa y confirmación al instante.')) + '</p>'
+            + '<button type="button" id="bp-det-book-svc" class="btn btn-blue" style="font-size:15px;padding:15px">Reservar este servicio →</button>'
+          );
+          var bookBtn = G('bp-det-book-svc');
+          if (bookBtn) {
+            bookBtn.onclick = function () {
+              bpCloseDetail();
+              bpStartQuickBooking(s.name, s.primaryWorkerId);
+            };
+          }
+        });
+      });
+    }
+  }
+
+  // Ruleta circular de trabajadores (al tocar abre ventana modal encima sin bajar contenido)
+  var teamWrap = G('bp-team-wrap');
+  var teamReel = G('bp-team-reel');
+  if (teamWrap && teamReel) {
+    if (!activeWorkers.length) {
+      teamWrap.style.display = 'none';
+    } else {
+      teamWrap.style.display = 'block';
+      var isMulti = activeWorkers.length > 1;
+      teamReel.classList.toggle('is-static', !isMulti);
+      var reelSource = isMulti ? activeWorkers.concat(activeWorkers) : activeWorkers;
+      var itemsHtml = reelSource.map(function (w) {
+        var av = w.photo
+          ? '<img src="' + san(sanitizeImageDataURL(w.photo)) + '" style="width:100%;height:100%;object-fit:cover" alt="' + san(w.name) + '"/>'
+          : '<span style="font-size:24px;font-weight:900;color:#fff">' + san((w.name || '?').charAt(0).toUpperCase()) + '</span>';
+        return '<button type="button" class="bp-reel-item" data-reel-wid="' + san(w.id) + '">'
+          + '<div class="bp-reel-av">' + av + '</div>'
+          + '<span class="bp-reel-name">' + san(w.name) + '</span>'
+          + '</button>';
+      }).join('');
+      teamReel.innerHTML = '<div class="bp-reel-track' + (isMulti ? ' is-animated' : '') + '">' + itemsHtml + '</div>';
+
+      var track = teamReel.querySelector('.bp-reel-track');
+      teamReel.querySelectorAll('.bp-reel-item').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var wid = btn.getAttribute('data-reel-wid');
+          var worker = activeWorkers.find(function (x) { return String(x.id) === String(wid); });
+          if (!worker) return;
+          teamReel.querySelectorAll('.bp-reel-item').forEach(function (b) {
+            b.classList.toggle('is-selected', b.getAttribute('data-reel-wid') === String(wid));
+          });
+          if (track) track.classList.add('is-paused');
+
+          var wAv = worker.photo
+            ? '<img src="' + san(sanitizeImageDataURL(worker.photo)) + '" style="width:100%;height:100%;object-fit:cover" alt="' + san(worker.name) + '"/>'
+            : '<span style="font-size:28px;font-weight:900;color:#fff">' + san((worker.name || '?').charAt(0).toUpperCase()) + '</span>';
+          var wSvcs = (worker.services || []).filter(function (s) { return s && s.active !== false && s.name; });
+          var tagsHtml = (worker.spec ? '<span class="bp-spot-tag" data-spot-svc="">' + san(worker.spec) + '</span>' : '')
+            + wSvcs.map(function (s) {
+              return '<button type="button" class="bp-spot-tag" data-spot-svc="' + san(s.name) + '">'
+                + san(s.name) + ' · ' + san(_bpMoneyForBiz(s.price, biz.country))
+                + '</button>';
+            }).join('');
+
+          bpOpenDetailHtml(
+            '<div class="mhdr" style="margin-bottom:14px"><span class="mttl">Perfil del especialista</span><button type="button" class="xbtn" onclick="bpCloseDetail()">×</button></div>'
+            + '<div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">'
+            + '  <div class="bp-spot-av" style="width:74px;height:74px">' + wAv + '</div>'
+            + '  <div style="min-width:0">'
+            + '    <div style="font-size:19px;font-weight:900;color:var(--text)">' + san(worker.name) + '</div>'
+            + '    <div style="font-size:13px;color:var(--t2);margin-top:2px">' + san(worker.spec || ('Especialista en ' + (biz.name || ''))) + '</div>'
+            + '  </div>'
+            + '</div>'
+            + (tagsHtml ? '<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Especialidades y servicios</div><div class="bp-spot-tags" style="margin-bottom:18px">' + tagsHtml + '</div>' : '')
+            + '<button type="button" id="bp-det-book-worker" class="btn btn-blue" style="font-size:15px;padding:15px">Agendar con ' + san(worker.name) + ' →</button>'
+          );
+
+          var bookW = G('bp-det-book-worker');
+          if (bookW) {
+            bookW.onclick = function () {
+              bpCloseDetail();
+              bpStartQuickBooking('', worker.id);
+            };
+          }
+          var detailBody = G('bp-detail-body');
+          if (detailBody) {
+            detailBody.querySelectorAll('.bp-spot-tag[data-spot-svc]').forEach(function (tag) {
+              var svcN = tag.getAttribute('data-spot-svc');
+              tag.addEventListener('click', function () {
+                bpCloseDetail();
+                bpStartQuickBooking(svcN || '', worker.id);
+              });
+            });
+          }
+        });
+      });
+    }
+  }
+
+  // Galería del local (oculta si no tiene fotos)
+  var galSec = G('bp-gallery-section');
+  var photos = (biz.photos || []).filter(Boolean);
+  if (galSec) {
+    if (photos.length > 0) {
+      galSec.style.display = 'block';
+      H('bp-gallery-grid', photos.slice(0, 8).map(function (ph) {
+        return '<div class="bp-gal-photo"><img src="' + san(sanitizeImageDataURL(ph)) + '" alt="' + san(biz.name) + '" loading="lazy"/></div>';
+      }).join(''));
+    } else {
+      galSec.style.display = 'none';
+    }
+  }
+
+  // Ubicación Google Maps + WhatsApp
+  var fullAddr = [biz.addr, biz.city].filter(Boolean).join(', ');
+  var mapQuery = fullAddr || (biz.name + (biz.country ? ', ' + biz.country : ''));
+  T('bp-loc-addr', fullAddr || (biz.name || 'Dirección disponible al confirmar'));
+  T('bp-loc-note', 'Consulta la ubicación exacta del local en tiempo real y abre indicaciones directas desde Google Maps.');
+  var mapLink = G('bp-loc-map-link');
+  if (mapLink) mapLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQuery);
+  var mapFrame = G('bp-map-frame');
+  if (mapFrame) mapFrame.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(mapQuery) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
+
+  var waLink = G('bp-loc-wa-link');
+  if (waLink) {
+    var cleanWa = String(biz.phone || '').replace(/\D/g, '');
+    if (cleanWa) {
+      waLink.href = 'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent('Hola ' + (biz.name || '') + ', vi su web en AI Booking y quiero consultar por una cita.');
+      waLink.style.display = 'inline-flex';
+    } else {
+      waLink.style.display = 'none';
+    }
+  }
+
+  // Productos de tienda: ocultar sección por completo si no tiene productos activos
+  renderBizShopPreview(biz);
+}
+
+function renderBizShopPreview(biz) {
+  var sec = G('bp-products-section');
+  var grid = G('bp-products-grid');
+  if (!sec || !grid || !biz || !biz.id) return;
+  sec.style.display = 'none';
+  grid.innerHTML = '';
+
+  fetch('/api/public-shop?id=' + encodeURIComponent(biz.id), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      var prods = (data && Array.isArray(data.products)) ? data.products.filter(function (p) { return p && p.active !== false; }) : [];
+      if (!prods.length) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      H('bp-products-grid', prods.slice(0, 8).map(function (p) {
+        var fotos = _bpParseProdImages(p.image);
+        var thumb = fotos.length ? sanitizeImageDataURL(fotos[0]) : '';
+        var precio = parseFloat(p.price) || 0;
+        var desc = parseFloat(p.discount_percent) || 0;
+        var finalPrice = desc > 0 ? precio * (1 - desc / 100) : precio;
+        return '<button type="button" class="bp-item-clean" data-bp-prod="' + san(p.id) + '">'
+          + '<div class="bp-shop-photo">'
+          + (thumb ? '<img src="' + san(thumb) + '" alt="' + san(p.name) + '" loading="lazy"/>' : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:0.5;font-size:12px">Producto</div>')
+          + (desc > 0 ? '<span class="bp-photo-tag" style="background:var(--blue)">-' + Math.round(desc) + '%</span>' : '')
+          + '</div>'
+          + '<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:2px">' + san(p.category || 'Tienda') + '</div>'
+          + '<div style="font-size:14px;font-weight:800;line-height:1.3;margin-bottom:4px">' + san(p.name) + '</div>'
+          + '<div style="font-size:13.5px">' + (desc > 0 ? '<span style="font-size:11.5px;text-decoration:line-through;opacity:0.55;margin-right:5px">' + san(_bpMoneyForBiz(precio, biz.country)) + '</span>' : '') + '<strong>' + san(_bpMoneyForBiz(finalPrice, biz.country)) + '</strong></div>'
+          + '<span class="bp-item-cta">Ver producto →</span>'
+          + '</button>';
+      }).join(''));
+
+      document.querySelectorAll('#bp-products-grid .bp-item-clean').forEach(function (item) {
+        item.addEventListener('click', function () {
+          if (typeof abrirTiendaSegura === 'function') {
+            abrirTiendaSegura(item.getAttribute('data-bp-prod'));
+          }
+        });
+      });
+    })
+    .catch(function () {
+      sec.style.display = 'none';
+    });
+}
+window.renderBizMiniSite = renderBizMiniSite;

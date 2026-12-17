@@ -700,6 +700,9 @@ window.onload = async function () {
 
   /* ARRANQUE CONECTADO A LA NUBE */
   (async function startup() {
+    if (typeof bootComponents === 'function') {
+      try { await bootComponents(); } catch (e) {}
+    }
     const hash = window.location.hash;
 
     // ─────────────────────────────────────────────────────────────

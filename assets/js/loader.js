@@ -32,28 +32,33 @@ async function loadComponent(url, targetId, append = false) {
 /**
  * Carga todos los componentes principales antes de iniciar la app.
  */
+let _bootComponentsPromise = null;
 async function bootComponents() {
-  const componentsToLoad = [
-    { url: 'frontend/views/admin.html', id: 's-admin', class: 'scr' },
-    { url: 'frontend/views/booking-portal.html', id: 's-booking-portal', class: 'scr' },
-    { url: 'frontend/views/biz.html', id: 's-biz', class: 'scr' },
-    { url: 'frontend/views/worker.html', id: 's-worker', class: 'scr' },
-    { url: 'frontend/views/client.html', id: 's-client', class: 'scr' },
-    { url: 'frontend/components/modals.html', id: 'modals-container' },
-  ];
+  if (_bootComponentsPromise) return _bootComponentsPromise;
+  _bootComponentsPromise = (async () => {
+    const componentsToLoad = [
+      { url: 'frontend/views/admin.html', id: 's-admin', class: 'scr' },
+      { url: 'frontend/views/booking-portal.html', id: 's-booking-portal', class: 'scr' },
+      { url: 'frontend/views/biz.html', id: 's-biz', class: 'scr' },
+      { url: 'frontend/views/worker.html', id: 's-worker', class: 'scr' },
+      { url: 'frontend/views/client.html', id: 's-client', class: 'scr' },
+      { url: 'frontend/components/modals.html', id: 'modals-container' },
+    ];
 
-  // Pre-crear contenedores para mantener el orden del CSS
-  componentsToLoad.forEach(c => {
-    if (!document.getElementById(c.id)) {
-      let div = document.createElement('div');
-      div.id = c.id;
-      if (c.class) div.className = c.class;
-      document.body.appendChild(div);
-    }
-  });
+    // Pre-crear contenedores para mantener el orden del CSS
+    componentsToLoad.forEach(c => {
+      if (!document.getElementById(c.id)) {
+        let div = document.createElement('div');
+        div.id = c.id;
+        if (c.class) div.className = c.class;
+        document.body.appendChild(div);
+      }
+    });
 
-  // Descargar e inyectar en paralelo
-  await Promise.all(componentsToLoad.map(c => loadComponent(c.url, c.id)));
+    // Descargar e inyectar en paralelo una única vez
+    await Promise.all(componentsToLoad.map(c => loadComponent(c.url, c.id)));
+  })();
+  return _bootComponentsPromise;
 }
 
 window.bootComponents = bootComponents;
