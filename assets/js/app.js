@@ -319,16 +319,26 @@ window.onload = async function () {
   // ¡MUY IMPORTANTE! Restaurar la sesión DESPUÉS de que bootComponents haya insertado el HTML de las vistas.
   if (typeof restaurarSesion === 'function') restaurarSesion();
 
-  // INTERCEPTAR ?plan=... para mostrar mensaje
+  // INTERCEPTAR ?plan=... o ?action=login|register
   const urlParams = new URLSearchParams(window.location.search);
   const planIntent = urlParams.get('plan');
-  if (planIntent && (planIntent === 'mensual' || planIntent === 'trimestral' || planIntent === 'anual')) {
-    // Si la pantalla de portal está activa (no hay sesión)
-    if (document.getElementById('s-portal') && document.getElementById('s-portal').style.display !== 'none') {
+  const actionIntent = urlParams.get('action');
+  const isPortalVisible = !((typeof CUR !== 'undefined' && CUR) || (typeof CUR_WORKER !== 'undefined' && CUR_WORKER));
+
+  if (isPortalVisible) {
+    if (planIntent && (planIntent === 'mensual' || planIntent === 'trimestral' || planIntent === 'anual')) {
       setTimeout(function() {
         if (typeof toast === 'function') toast('Primero regístrate y crea tu negocio para proceder al pago.', '#4A7FD4');
         if (typeof openRegModal === 'function') openRegModal();
-      }, 500);
+      }, 250);
+    } else if (actionIntent === 'register') {
+      setTimeout(function() {
+        if (typeof openRegModal === 'function') openRegModal();
+      }, 150);
+    } else if (actionIntent === 'login') {
+      setTimeout(function() {
+        if (typeof openLoginModal === 'function') openLoginModal();
+      }, 150);
     }
   }
 

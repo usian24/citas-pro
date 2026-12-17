@@ -21,9 +21,9 @@ Fecha: 2026-12-16
 - assets/css/web-editorial.css:
   Sistema arquitectónico inspirado en whoiselijah.com (alabastro #F4F3F0, arena #EAE7E0, carbón #252420, geometría limpia 2px sin burbujas, header transparente sobre portada y sólido al hacer scroll), mobile-first real en Android, iOS, tablet y laptop.
 - index.html:
-  Rediseño completo estilo campaña full-bleed (whoiselijah.com) con título principal "AI BOOKING" con escena/movimiento animado dentro de las letras, barra lateral de progreso por sección, precios dinámicos (config-pais.js) y SEO/OG completo.
+  Rediseño completo estilo campaña full-bleed (whoiselijah.com) con título principal "AI BOOKING" en SVG con aparición inicial letra por letra, escena fotográfica interna más rápida, destello tipo serpiente cada 2.7s, botones azules cristalinos translúcidos (rgba + blur) y acceso directo a "Iniciar sesión" (/app?action=login) y "Comenzar gratis" (/app?action=register).
 - assets/js/web-shell.js:
-  Header y Footer compartidos idénticamente en las 7 páginas públicas, botón de cambio de tema sincronizado y menú móvil tipo drawer.
+  Header y Footer compartidos idénticamente en las 7 páginas públicas, botón de cambio de tema sincronizado, menú móvil tipo drawer y header limpio sin botón redundante "Reservas / Panel".
 
 4. PÁGINAS PÚBLICAS ACTUALIZADAS (REBRAND + SEO + OG + RESPONSIVE)
 - index.html: Rebranding a AI Booking, diseño editorial nuevo, metadatos SEO/OG/favicon y preservación de precios dinámicos por país (config-pais.js).
@@ -35,7 +35,9 @@ Fecha: 2026-12-16
 - terminos.html: Rediseño editorial legal, SEO/OG/favicon y actualización a AI Booking (AIB).
 
 - app.html:
-  Actualizado el loader (#s-global-loader) y el portal/login (#s-portal) con el nuevo logo [AI] booking, metadatos SEO/favicon AIB, radios sobrios (6px-10px) y fondo dinámico según tema (aib-hero.jpg en modo claro y salon-bg.jpg en modo oscuro).
+  Actualizado el loader (#s-global-loader) y el portal/login (#s-portal) con el nuevo logo [AI] booking sin caja de fondo, metadatos SEO/favicon AIB, radios sobrios (8px en botones/inputs y 14px en modales #ov-login y #ov-registro, sin brillos/glows) y fondo dinámico según tema (aib-hero.jpg en modo claro y salon-bg.jpg en modo oscuro).
+- assets/js/app.js y frontend/components/modals.html:
+  Soporte directo por URL para abrir #ov-registro (?action=register) desde botones "Comenzar gratis / Crear cuenta / Planes" y #ov-login (?action=login) desde botones "Entrar / Iniciar sesión", más textos actualizados a "AI Booking".
 - server.js:
   Rutas limpias equivalentes a Vercel (/app, /tienda, /nosotros, /para-quien, /privacidad, /reembolsos, /terminos) para que la navegación local funcione igual que en producción.
 

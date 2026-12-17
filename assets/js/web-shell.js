@@ -85,7 +85,7 @@
     var promoHtml = isTienda ? '' : (
       '<div class="aib-promo">'
       + '<span>AI BOOKING — 30 DÍAS GRATIS PARA TU NEGOCIO</span>'
-      + '<a href="/app">Crear cuenta</a>'
+      + '<a href="/app?action=register">Crear cuenta</a>'
       + '</div>'
     );
 
@@ -108,8 +108,7 @@
       + '        <svg id="aib-sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
       + '        <svg id="aib-moon-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
       + '      </button>'
-      + '      <a href="/app" class="aib-link-login">Entrar</a>'
-      + '      <a href="/app" class="aib-btn-header">Reservas / Panel</a>'
+      + '      <a href="/app?action=login" class="aib-link-login">Entrar</a>'
       + '      <button type="button" id="aib-menu-btn" class="aib-icon-btn aib-burger" aria-label="Abrir menú" aria-expanded="false">'
       + '        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
       + '      </button>'
@@ -128,8 +127,8 @@
       + '    <div class="aib-mobile-links">' + drawerLinks + '</div>'
       + '  </div>'
       + '  <div style="display:flex;flex-direction:column;gap:10px">'
-      + '    <a href="/app" class="aib-btn-primary" style="width:100%">Comenzar gratis 30 días</a>'
-      + '    <a href="/app" class="aib-btn-secondary" style="width:100%">Iniciar sesión</a>'
+      + '    <a href="/app?action=register" class="aib-btn-primary" style="width:100%">Comenzar gratis 30 días</a>'
+      + '    <a href="/app?action=login" class="aib-btn-secondary" style="width:100%">Iniciar sesión</a>'
       + '  </div>'
       + '</div>';
   }
@@ -166,7 +165,7 @@
       + '    <div class="aib-footer-col">'
       + '      <h4>Empieza en 2 minutos</h4>'
       + '      <p style="margin:0 0 18px;font-size:14px;color:var(--aib-ink-2);line-height:1.6">Prueba 30 días sin compromiso y transforma la agenda de tu local con tecnología hecha para oficio real.</p>'
-      + '      <a href="/app" class="aib-btn-primary">Crear cuenta ahora →</a>'
+      + '      <a href="/app?action=register" class="aib-btn-primary">Crear cuenta ahora →</a>'
       + '      <p style="margin:14px 0 0;font-size:11.5px;color:var(--aib-muted)">Al registrarte aceptas nuestra <a href="/privacidad" style="color:inherit;text-decoration:underline">Política de Privacidad</a> y <a href="/terminos" style="color:inherit;text-decoration:underline">Términos y Condiciones</a>.</p>'
       + '    </div>'
       + '  </div>'

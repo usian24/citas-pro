@@ -113,60 +113,72 @@
       }
     }
 
-    /* ── Título AI BOOKING grande, transición inicial y trazo negro atrás a la izquierda ── */
+    /* ── Título AI BOOKING: aparición letra por letra, escena interna rápida y brillo serpiente ── */
+    .aib-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     .el-video-title-wrap {
-      animation: aibTitleReveal 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+      width: min(100%, 1040px);
       max-width: 100%;
       position: relative;
-      display: inline-block;
-      margin: 0 0 20px;
+      display: block;
+      margin: 0 auto 20px;
     }
-    .el-video-title-shadow {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      font-size: clamp(3.55rem, 13.4vw, 11.4rem);
+    .el-video-title-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .aib-svg-txt {
+      font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      font-size: 146px;
       font-weight: 900;
-      line-height: 0.92;
-      letter-spacing: -0.04em;
+      letter-spacing: -5.5px;
       text-transform: uppercase;
-      color: #111113;
-      transform: translate(-4px, 2px);
-      pointer-events: none;
-      user-select: none;
     }
-    @media (min-width: 768px) {
-      .el-video-title-shadow {
-        transform: translate(-6px, 3px);
-      }
+    .aib-svg-shadow-txt {
+      fill: #111113;
     }
-    @keyframes aibTitleReveal {
-      0% { opacity: 0; transform: translateY(18px) scale(1.05); filter: blur(6px); }
-      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    .aib-svg-mask-txt {
+      fill: #FFFFFF;
     }
-    .el-video-title {
-      position: relative;
-      z-index: 2;
-      margin: 0;
-      font-size: clamp(3.55rem, 13.4vw, 11.4rem);
-      font-weight: 900;
-      line-height: 0.92;
-      letter-spacing: -0.04em;
-      text-transform: uppercase;
-      color: transparent;
-      -webkit-text-fill-color: transparent;
-      -webkit-background-clip: text;
-      background-clip: text;
-      /* Escena fotográfica orgánica moviéndose dentro de las letras */
-      background-image: url('/assets/img/barber-hands.jpg');
-      background-size: 135% auto;
-      background-position: 20% 45%;
-      animation: aibLetterVideoFlow 11s ease-in-out infinite alternate;
-      filter: brightness(1.16) contrast(1.08);
+    .aib-svg-photo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: aibInnerPhotoFast 4.6s ease-in-out infinite alternate;
     }
-    @keyframes aibLetterVideoFlow {
-      0%   { background-position: 10% 35%; }
-      100% { background-position: 90% 65%; }
+    @keyframes aibInnerPhotoFast {
+      0%   { transform: translate(-72px, -28px) scale(1.04); }
+      50%  { transform: translate(36px, 20px) scale(1.1); }
+      100% { transform: translate(82px, -24px) scale(1.05); }
+    }
+    .aib-m-ch,
+    .aib-s-ch {
+      opacity: 0;
+      animation: aibCharAppear 0.34s cubic-bezier(0.16, 1, 0.3, 1) calc(0.08s + var(--i) * 0.085s) forwards;
+    }
+    @keyframes aibCharAppear {
+      0%   { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .aib-g-ch {
+      fill: rgba(255, 255, 255, 0);
+      animation: aibSnakeShine 2.7s linear calc(1.25s + var(--i) * 0.055s) infinite;
+    }
+    @keyframes aibSnakeShine {
+      0%, 3%    { fill: rgba(255, 255, 255, 0); }
+      6%        { fill: rgba(255, 255, 255, 0.96); }
+      11%       { fill: rgba(147, 197, 253, 0.48); }
+      17%, 100% { fill: rgba(255, 255, 255, 0); }
     }
 
     .el-hero-sub {
@@ -197,39 +209,75 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #4A7FD4;
+      background: rgba(56, 114, 214, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #FFFFFF;
-      border: 1px solid #4A7FD4;
-      border-radius: 4px;
+      border: 1px solid rgba(147, 197, 253, 0.62);
+      border-radius: 6px;
       padding: 14px 30px;
       font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.11em;
       text-transform: uppercase;
       text-decoration: none;
-      transition: background-color 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     .el-btn-hero-blue:hover {
-      background: #3668C4;
+      background: rgba(56, 114, 214, 0.54);
+      border-color: rgba(191, 219, 254, 0.85);
+    }
+    .aib-btn-crystal-blue {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(56, 114, 214, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #1E4A9E;
+      border: 1px solid rgba(56, 114, 214, 0.45);
+      border-radius: 6px;
+      padding: 13px 26px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .aib-btn-crystal-blue:hover {
+      background: rgba(56, 114, 214, 0.26);
+      border-color: rgba(56, 114, 214, 0.68);
+    }
+    html.dark .aib-btn-crystal-blue,
+    html[data-theme="dark"] .aib-btn-crystal-blue {
+      background: rgba(56, 114, 214, 0.24);
+      color: #DBEAFE;
+      border-color: rgba(147, 197, 253, 0.5);
     }
     .el-btn-hero-ghost {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: rgba(23, 23, 23, 0.68);
+      background: rgba(20, 22, 26, 0.42);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #FFFFFF;
       border: 1px solid rgba(255, 255, 255, 0.36);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 14px 28px;
       font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.11em;
       text-transform: uppercase;
       text-decoration: none;
-      transition: background-color 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     .el-btn-hero-ghost:hover {
-      background: rgba(23, 23, 23, 0.8);
+      background: rgba(20, 22, 26, 0.62);
+      border-color: rgba(255, 255, 255, 0.56);
     }
     @media (max-width: 480px) {
       .el-hero-actions a { width: 100%; max-width: 300px; }
@@ -483,8 +531,9 @@
       align-items: center;
       padding: 4px 10px;
       border-radius: 4px;
-      background: #4A7FD4;
-      color: #FFFFFF;
+      background: rgba(56, 114, 214, 0.26);
+      border: 1px solid rgba(147, 197, 253, 0.5);
+      color: #DBEAFE;
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.1em;
@@ -548,17 +597,29 @@
       <div class="el-hero-scrim"></div>
 
       <div class="aib-container el-hero-content">
+        <h1 class="aib-sr-only">AI Booking — Reservas inteligentes para tu negocio</h1>
         <div class="el-video-title-wrap">
-          <span class="el-video-title-shadow" aria-hidden="true">AI BOOKING</span>
-          <h1 class="el-video-title">AI BOOKING</h1>
+          <svg class="el-video-title-svg" viewBox="0 0 1020 156" role="img" aria-hidden="true">
+            <defs>
+              <mask id="aib-title-mask">
+                <rect width="1020" height="156" fill="#000"/>
+                <text class="aib-svg-txt aib-svg-mask-txt" x="513" y="128" text-anchor="middle"><tspan class="aib-m-ch" style="--i:0">A</tspan><tspan class="aib-m-ch" style="--i:1">I</tspan><tspan> </tspan><tspan class="aib-m-ch" dx="12" style="--i:2">B</tspan><tspan class="aib-m-ch" style="--i:3">O</tspan><tspan class="aib-m-ch" style="--i:4">O</tspan><tspan class="aib-m-ch" style="--i:5">K</tspan><tspan class="aib-m-ch" style="--i:6">I</tspan><tspan class="aib-m-ch" style="--i:7">N</tspan><tspan class="aib-m-ch" style="--i:8">G</tspan></text>
+              </mask>
+            </defs>
+            <text class="aib-svg-txt aib-svg-shadow-txt" x="507" y="131" text-anchor="middle"><tspan class="aib-s-ch" style="--i:0">A</tspan><tspan class="aib-s-ch" style="--i:1">I</tspan><tspan> </tspan><tspan class="aib-s-ch" dx="12" style="--i:2">B</tspan><tspan class="aib-s-ch" style="--i:3">O</tspan><tspan class="aib-s-ch" style="--i:4">O</tspan><tspan class="aib-s-ch" style="--i:5">K</tspan><tspan class="aib-s-ch" style="--i:6">I</tspan><tspan class="aib-s-ch" style="--i:7">N</tspan><tspan class="aib-s-ch" style="--i:8">G</tspan></text>
+            <g mask="url(#aib-title-mask)">
+              <image class="aib-svg-photo" href="/assets/img/barber-hands.jpg" x="-180" y="-120" width="1380" height="400" preserveAspectRatio="xMidYMid slice" />
+            </g>
+            <text class="aib-svg-txt aib-svg-shine-txt" x="513" y="128" text-anchor="middle"><tspan class="aib-g-ch" style="--i:0">A</tspan><tspan class="aib-g-ch" style="--i:1">I</tspan><tspan> </tspan><tspan class="aib-g-ch" dx="12" style="--i:2">B</tspan><tspan class="aib-g-ch" style="--i:3">O</tspan><tspan class="aib-g-ch" style="--i:4">O</tspan><tspan class="aib-g-ch" style="--i:5">K</tspan><tspan class="aib-g-ch" style="--i:6">I</tspan><tspan class="aib-g-ch" style="--i:7">N</tspan><tspan class="aib-g-ch" style="--i:8">G</tspan></text>
+          </svg>
         </div>
         <div class="el-hero-bottom-mobile">
           <p class="el-hero-sub">
             Tu negocio. Tus reglas. Cero estrés. Agenda online 24/7, gestión real de equipo, caja y tienda para barberías y estudios modernos.
           </p>
           <div class="el-hero-actions">
-            <a href="/app" class="el-btn-hero-blue">Comenzar gratis</a>
-            <a href="#gestion" class="el-btn-hero-ghost">Ver plataforma</a>
+            <a href="/app?action=register" class="el-btn-hero-blue">Comenzar gratis</a>
+            <a href="/app?action=login" class="el-btn-hero-ghost">Iniciar sesión</a>
           </div>
         </div>
       </div>
@@ -574,7 +635,7 @@
             Diseñado con precisión editorial. Tus clientes reservan en segundos desde cualquier celular y tú controlas servicios, precios y barberos sin perder ritmo.
           </p>
           <div class="el-split-actions">
-            <a href="/app" class="aib-btn-primary" style="background:var(--aib-blue);border-color:var(--aib-blue);color:#FFFFFF">Explorar panel</a>
+            <a href="/app?action=register" class="aib-btn-crystal-blue">Explorar panel</a>
             <a href="/para-quien" class="aib-btn-secondary">Para quién es</a>
           </div>
         </div>
@@ -596,7 +657,7 @@
         <p class="el-campaign-desc">
           Mientras atiendes una cita, AI Booking ordena horarios, asigna al barbero correcto y envía confirmaciones por correo al instante.
         </p>
-        <a href="/app" class="el-btn-hero-blue">Probar 30 días gratis</a>
+        <a href="/app?action=register" class="el-btn-hero-blue">Probar 30 días gratis</a>
       </div>
     </section>
 
@@ -697,7 +758,7 @@
                 <li><svg class="el-plan-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg><span>Reportes financieros</span></li>
               </ul>
             </div>
-            <a href="/app?plan=mensual" class="aib-btn-secondary" style="width:100%">Empezar Mensual</a>
+            <a href="/app?plan=mensual&action=register" class="aib-btn-secondary" style="width:100%">Empezar Mensual</a>
           </div>
 
           <div class="el-plan featured">
@@ -715,7 +776,7 @@
                 <li><svg class="el-plan-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg><span>Soporte prioritario</span></li>
               </ul>
             </div>
-            <a href="/app?plan=trimestral" class="el-btn-hero-blue" style="width:100%">Elegir Trimestral</a>
+            <a href="/app?plan=trimestral&action=register" class="el-btn-hero-blue" style="width:100%">Elegir Trimestral</a>
           </div>
 
           <div class="el-plan">
@@ -732,7 +793,7 @@
                 <li><svg class="el-plan-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg><span>Caja POS y fidelización</span></li>
               </ul>
             </div>
-            <a href="/app?plan=anual" class="aib-btn-secondary" style="width:100%">Elegir Anual</a>
+            <a href="/app?plan=anual&action=register" class="aib-btn-secondary" style="width:100%">Elegir Anual</a>
           </div>
         </div>
       </div>
@@ -741,7 +802,7 @@
 
   <div id="aib-footer-mount"></div>
 
-  <script src="/assets/js/web-shell.js?v=3"></script>
+  <script src="/assets/js/web-shell.js?v=5"></script>
   <script src="/assets/js/config-pais.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
