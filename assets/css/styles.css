@@ -363,7 +363,10 @@ a {
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  padding: 16px
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain
 }
 
 .ov.on {
@@ -379,11 +382,15 @@ a {
   background: var(--card2);
   border: 1px solid rgba(255, 255, 255, .1);
   border-radius: var(--r4);
-  padding: 26px;
+  padding: clamp(18px, 4.5vw, 26px);
   width: 100%;
   max-width: 420px;
-  max-height: 92vh;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  margin: auto;
   animation: popIn .3s cubic-bezier(.23, 1, .32, 1)
 }
 
@@ -391,10 +398,13 @@ a {
   background: var(--card2);
   border: 1px solid rgba(255, 255, 255, .1);
   border-radius: var(--r4) var(--r4) 0 0;
-  padding: 26px;
+  padding: clamp(18px, 4.5vw, 26px);
   width: 100%;
   max-height: 90vh;
+  max-height: calc(92dvh - env(safe-area-inset-bottom));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   animation: slideUp .3s cubic-bezier(.23, 1, .32, 1)
 }
 

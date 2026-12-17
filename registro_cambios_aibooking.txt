@@ -34,8 +34,8 @@ Fecha: 2026-12-16
 - reembolsos.html: Rediseño editorial legal, SEO/OG/favicon y actualización a AI Booking (AIB).
 - terminos.html: Rediseño editorial legal, SEO/OG/favicon y actualización a AI Booking (AIB).
 
-- app.html:
-  Actualizado el loader (#s-global-loader) y el portal/login (#s-portal) con el nuevo logo [AI] booking sin caja de fondo, metadatos SEO/favicon AIB, radios sobrios (8px en botones/inputs y 14px en modales #ov-login y #ov-registro, sin brillos/glows) y fondo dinámico según tema (aib-hero.jpg en modo claro y salon-bg.jpg en modo oscuro).
+- app.html y assets/css/styles.css:
+  Actualizado el loader (#s-global-loader) y el portal/login (#s-portal) con el nuevo logo [AI] booking sin caja de fondo, metadatos SEO/favicon AIB, radios sobrios (8px en botones/inputs y 14px en modales #ov-login y #ov-registro, sin brillos/glows), fondo dinámico según tema (aib-hero.jpg claro / salon-bg.jpg oscuro) y adaptación responsive real con 100dvh, safe-area y espaciado compacto para que los modales de registro y login quepan completos dentro de navegadores móviles (Android Chrome / iOS Safari).
 - assets/js/app.js y frontend/components/modals.html:
   Soporte directo por URL para abrir #ov-registro (?action=register) desde botones "Comenzar gratis / Crear cuenta / Planes" y #ov-login (?action=login) desde botones "Entrar / Iniciar sesión", más textos actualizados a "AI Booking".
 - server.js:

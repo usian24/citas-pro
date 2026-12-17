@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover" />
   <meta name="theme-color" content="#F5F5F7" />
   <script>
     (function () {
@@ -45,7 +45,7 @@
   <meta name="twitter:image" content="https://citasproonline.com/assets/img/og-aibooking.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=3" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=4" />
   <link rel="stylesheet" href="assets/css/pos.css?v=5" />
   <style>
     /* Ocultar botón de feedback de Vercel */
@@ -252,12 +252,83 @@
       box-shadow: none !important;
     }
     #ov-login .modal,
-    #ov-registro .modal {
+    #ov-registro .modal,
+    #ov-forgot .modal {
       border-radius: 14px !important;
+      max-height: calc(100vh - 20px);
+      max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      margin: auto;
     }
     #ov-login .xbtn,
     #ov-registro .xbtn {
       border-radius: 8px !important;
+    }
+    /* Adaptación cómoda en navegadores móviles (Chrome/Safari con barras y pantallas bajas) */
+    @media (max-width: 540px), (max-height: 780px) {
+      #ov-registro,
+      #ov-login,
+      #ov-forgot {
+        padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)) !important;
+      }
+      #ov-registro .modal,
+      #ov-login .modal,
+      #ov-forgot .modal {
+        padding: 16px 16px 18px !important;
+        max-width: 400px !important;
+      }
+      #ov-registro .mhdr,
+      #ov-login .mhdr,
+      #ov-forgot .mhdr {
+        margin-bottom: 12px !important;
+      }
+      #ov-registro .mttl,
+      #ov-login .mttl {
+        font-size: 16.5px !important;
+      }
+      #rm-step1 > div:nth-child(2),
+      #rm-step2 > div:nth-child(2) {
+        margin-bottom: 12px !important;
+      }
+      #ov-registro .field,
+      #ov-login .field,
+      #ov-forgot .field {
+        margin-bottom: 10px !important;
+      }
+      #ov-registro .field label,
+      #ov-login .field label,
+      #ov-forgot .field label {
+        margin-bottom: 4px !important;
+        font-size: 10px !important;
+        letter-spacing: 0.65px !important;
+      }
+      #ov-registro .inp,
+      #ov-login .inp,
+      #ov-forgot .inp {
+        padding: 10px 13px !important;
+        font-size: 15.5px !important;
+        line-height: 1.25 !important;
+      }
+      #ov-registro .btn,
+      #ov-login .btn,
+      #ov-forgot .btn {
+        padding: 12px 16px !important;
+        font-size: 14px !important;
+      }
+      #ov-registro .divider-text,
+      #ov-login .divider-text {
+        margin: 8px 0 !important;
+        font-size: 11px !important;
+      }
+      .glass-panel {
+        padding: 28px 20px !important;
+        margin: auto;
+      }
+      .glass-panel p {
+        margin-bottom: 22px !important;
+      }
+      .divider {
+        margin: 16px 0 !important;
+      }
     }
     .btn-login-new {
       background: rgba(255, 255, 255, 0.45);
@@ -301,10 +372,10 @@
     .divider::after { margin-left: 12px; }
   </style>
 
-  <div class="scr portal-bg" id="s-portal" style="position:fixed;top:0;left:0;width:100%;height:100%;box-sizing:border-box;overflow:hidden;flex-direction:column;align-items:center;justify-content:center;padding:20px;">
+  <div class="scr portal-bg" id="s-portal" style="position:fixed;inset:0;width:100%;height:100dvh;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;align-items:center;justify-content:center;padding:max(64px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));">
     
     <!-- Theme and Lang Toggles -->
-    <div style="position:absolute;top:24px;right:24px;z-index:20;display:flex;gap:8px;align-items:center">
+    <div style="position:fixed;top:max(14px, env(safe-area-inset-top));right:16px;z-index:20;display:flex;gap:8px;align-items:center">
       <button id="theme-toggle" class="portal-top-btn"></button>
       <button class="portal-top-btn lang-toggle" onclick="toggleLanguage(this)">EN</button>
     </div>
