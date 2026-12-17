@@ -104,6 +104,9 @@
       + '    <nav class="aib-nav" aria-label="Navegación principal">' + linksHtml + '</nav>'
       + '    <a href="/" class="aib-brand" aria-label="AI Booking Inicio">' + BRAND_SVG + '</a>'
       + '    <div class="aib-header-actions">'
+      + '      <button type="button" id="aib-lang-btn" class="aib-icon-btn lang-toggle notranslate" data-aib-lang-btn onclick="if(window.openAibLangMenu)window.openAibLangMenu(this,event)" aria-label="Idioma" style="width:auto;padding:0 10px;font-size:11.5px;font-weight:700;gap:5px">'
+      + '        <span class="aib-lang-code">ES</span>'
+      + '      </button>'
       + '      <button type="button" id="aib-theme-btn" class="aib-icon-btn" aria-label="Cambiar tema">'
       + '        <svg id="aib-sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
       + '        <svg id="aib-moon-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
@@ -240,6 +243,19 @@
     }
   }
 
+  function loadI18nSelector() {
+    if (window.openAibLangMenu) {
+      if (window.syncLanguageToggles) window.syncLanguageToggles();
+      return;
+    }
+    if (document.querySelector('script[data-aib-i18n="1"]')) return;
+    var s = document.createElement('script');
+    s.src = '/assets/js/i18n-selector.js?v=1';
+    s.setAttribute('data-aib-i18n', '1');
+    s.onload = function () { if (window.syncLanguageToggles) window.syncLanguageToggles(); };
+    document.head.appendChild(s);
+  }
+
   applyTheme(getSavedTheme());
 
   if (document.readyState === 'loading') {
@@ -248,11 +264,13 @@
       renderFooter();
       bindShellEvents();
       applyTheme(getSavedTheme());
+      loadI18nSelector();
     });
   } else {
     renderHeader();
     renderFooter();
     bindShellEvents();
     applyTheme(getSavedTheme());
+    loadI18nSelector();
   }
 })();

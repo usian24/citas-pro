@@ -12,6 +12,169 @@ const { ensureShortImageUrl, ensureImageField } = require('../utils/imageStorage
 
 const router = express.Router();
 
+const ACTIVE_PAID_PLANS = new Set(['active', 'pro', 'lifetime', 'mensual', 'trimestral', 'anual']);
+
+const COUNTRY_COORDS = {
+  ES: [40.4168, -3.7038],
+  PE: [-9.1900, -75.0152],
+  MX: [23.6345, -102.5528],
+  CO: [4.5709, -74.2973],
+  AR: [-38.4161, -63.6167],
+  CL: [-35.6751, -71.5430],
+  EC: [-1.8312, -78.1834],
+  DO: [18.7357, -70.1627],
+  US: [39.8283, -98.5795],
+  BR: [-14.2350, -51.9253],
+  FR: [46.2276, 2.2137],
+  DE: [51.1657, 10.4515],
+  PL: [51.9194, 19.1451],
+  PT: [39.3999, -8.2245],
+  GB: [55.3781, -3.4360],
+  UK: [55.3781, -3.4360],
+  IE: [53.1424, -7.6921],
+  ZA: [-30.5595, 22.9375],
+  VE: [6.4238, -66.5897],
+  NL: [52.1326, 5.2913]
+};
+
+const CITY_COORDS = {
+  madrid: [40.4168, -3.7038],
+  barcelona: [41.3874, 2.1686],
+  tortosa: [40.8126, 0.5214],
+  valencia: [39.4699, -0.3763],
+  sevilla: [37.3891, -5.9845],
+  lima: [-12.0464, -77.0428],
+  huanuco: [-9.9306, -76.2422],
+  cusco: [-13.5319, -71.9675],
+  arequipa: [-16.4090, -71.5375],
+  trujillo: [-8.1116, -79.0287],
+  bogota: [4.7110, -74.0721],
+  medellin: [6.2476, -75.5658],
+  cali: [3.4516, -76.5320],
+  cdmx: [19.4326, -99.1332],
+  mexico: [19.4326, -99.1332],
+  monterrey: [25.6866, -100.3161],
+  guadalajara: [20.6597, -103.3496],
+  santiago: [-33.4489, -70.6693],
+  buenosaires: [-34.6037, -58.3816],
+  quito: [-0.1807, -78.4678],
+  guayaquil: [-2.1710, -79.9224],
+  miami: [25.7617, -80.1918],
+  newyork: [40.7128, -74.0060],
+  paris: [48.8566, 2.3522],
+  berlin: [52.5200, 13.4050],
+  varsovia: [52.2297, 21.0122],
+  warsaw: [52.2297, 21.0122],
+  lisboa: [38.7223, -9.1393],
+  lisbon: [38.7223, -9.1393],
+  saopaulo: [-23.5505, -46.6333],
+  rio: [-22.9068, -43.1729],
+  london: [51.5072, -0.1276],
+  dublin: [53.3498, -6.2603],
+  johannesburg: [-26.2041, 28.0473]
+};
+
+function _hashOffset(seedStr, mod) {
+  let h = 2166136261;
+  const s = String(seedStr || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 1000) / 1000 * mod - (mod / 2);
+}
+
+function geoLocateBusiness(biz) {
+  const normCity = String(biz.city || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z]/g, '');
+  const country = String(biz.country || 'ES').toUpperCase();
+  const base = CITY_COORDS[normCity] || COUNTRY_COORDS[country] || [20, -20];
+  return {
+    lat: +(base[0] + _hashOffset(biz.id + '_lat', 0.45)).toFixed(4),
+    lng: +(base[1] + _hashOffset(biz.id + '_lng', 0.45)).toFixed(4)
+  };
+}
+
+function isBusinessMembershipActive(biz) {
+  if (!biz) return false;
+  const planLower = String(biz.plan || '').toLowerCase().trim();
+  const subLower = String(biz.subscription_status || '').toLowerCase().trim();
+  if (planLower === 'expired' || planLower === 'suspended' || planLower === 'trial') return false;
+  const hasPaidPlan = ACTIVE_PAID_PLANS.has(planLower) || subLower === 'active';
+  if (!hasPaidPlan) return false;
+  if (planLower !== 'lifetime' && biz.expires_at) {
+    const expDate = new Date(String(biz.expires_at).slice(0, 10) + 'T23:59:59');
+    if (!Number.isNaN(expDate.getTime()) && new Date() > expDate) return false;
+  }
+  return true;
+}
+
+// ═══════════════════════════════════════
+// RUTA: DIRECTORIO PÚBLICO ACTIVO PARA MAPA Y BUSCADOR (MEMBRESÍA VIGENTE)
+// ═══════════════════════════════════════
+router.get('/public-directory', async (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const countryFilter = String(req.query.country || '').toUpperCase().trim();
+    const queryFilter = String(req.query.q || '')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().trim();
+
+    const { data, error } = await supabase
+      .from('businesses')
+      .select('id, name, type, country, city, addr, cover, logo, horario, desc_text, plan, expires_at, subscription_status')
+      .order('name', { ascending: true });
+
+    if (error) {
+      return res.status(500).json({ error: 'Error obteniendo directorio de negocios' });
+    }
+
+    const activeAll = (data || []).filter(isBusinessMembershipActive);
+    const countryCounts = {};
+    activeAll.forEach(b => {
+      const c = String(b.country || 'ES').toUpperCase();
+      countryCounts[c] = (countryCounts[c] || 0) + 1;
+    });
+
+    const filtered = activeAll.filter(b => {
+      const bCountry = String(b.country || 'ES').toUpperCase();
+      if (countryFilter && countryFilter !== 'ALL' && bCountry !== countryFilter) return false;
+      if (queryFilter) {
+        const hay = `${b.name || ''} ${b.city || ''} ${b.type || ''} ${b.addr || ''}`
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        if (!hay.includes(queryFilter)) return false;
+      }
+      return true;
+    }).map(b => {
+      const coords = geoLocateBusiness(b);
+      return {
+        id: b.id,
+        name: b.name || 'Negocio',
+        type: b.type || 'Barbería & Estudio',
+        country: String(b.country || 'ES').toUpperCase(),
+        city: b.city || '',
+        addr: b.addr || '',
+        cover: b.cover || '',
+        logo: b.logo || '',
+        horario: b.horario || null,
+        desc_text: b.desc_text || '',
+        lat: coords.lat,
+        lng: coords.lng
+      };
+    });
+
+    return res.status(200).json({
+      businesses: filtered,
+      countries: countryCounts,
+      totalActive: activeAll.length
+    });
+  } catch (err) {
+    console.error('Server error get-public-directory:', err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // ═══════════════════════════════════════
 // RUTA: NEGOCIOS PÚBLICOS (PARA BÚSQUEDA)
 // ═══════════════════════════════════════

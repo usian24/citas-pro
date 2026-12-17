@@ -222,9 +222,12 @@
         <div
           style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">
           Idioma / Language</div>
-        <div style="display:flex;align-items:center;justify-content:space-between">
-          <div style="font-size:14px;font-weight:700">English</div>
-          <div class="toggle lang-toggle" id="toggle-lang-wk" onclick="toggleLanguage(this)"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div style="min-width:0">
+            <div style="font-size:14px;font-weight:700">Idioma de la app</div>
+            <div id="wk-lang-current" class="notranslate" style="font-size:12px;color:var(--t2);margin-top:2px">Spanish (Spain)</div>
+          </div>
+          <button type="button" class="pos-btn secondary sm lang-toggle notranslate" data-aib-lang-btn id="toggle-lang-wk" onclick="if(window.openAibLangMenu)window.openAibLangMenu(this,event)" style="padding:8px 14px;font-size:12px;font-weight:700"><span class="aib-lang-code">ES</span></button>
         </div>
       </div>
 

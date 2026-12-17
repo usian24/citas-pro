@@ -402,7 +402,7 @@
     <div
       style="position:fixed;top:max(14px, env(safe-area-inset-top));right:16px;z-index:20;display:flex;gap:8px;align-items:center">
       <button id="theme-toggle" class="portal-top-btn"></button>
-      <button class="portal-top-btn lang-toggle" onclick="toggleLanguage(this)">EN</button>
+      <button type="button" class="portal-top-btn lang-toggle notranslate" data-aib-lang-btn onclick="if(window.openAibLangMenu)window.openAibLangMenu(this,event)"><span class="aib-lang-code">ES</span></button>
     </div>
 
     <div class="glass-panel fu">
@@ -543,6 +543,7 @@
   <script src="assets/js/admin.js?v=1002"></script>
   <script src="assets/js/app.js?v=1008"></script>
   <script src="assets/js/search_eva.js?v=1000"></script>
+  <script src="assets/js/i18n-selector.js?v=1"></script>
 
   <script>
     if ('serviceWorker' in navigator) {
@@ -550,68 +551,6 @@
         .then(function (reg) { console.log('SW registrado:', reg.scope); })
         .catch(function (e) { console.error('SW error:', e); });
     }
-    /* ══════════════════════════
-       IDIOMA (Traducción Invisible)
-    ══════════════════════════ */
-    function initGoogleTranslate() {
-      var div = document.createElement('div');
-      div.id = 'google_translate_element';
-      div.style.position = 'absolute';
-      div.style.opacity = '0';
-      div.style.zIndex = '-999';
-      document.body.appendChild(div);
-
-      var script = document.createElement('script');
-      script.type = 'text/javascript';
-      script.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-      document.body.appendChild(script);
-
-      window.googleTranslateElementInit = function () {
-        new google.translate.TranslateElement({ pageLanguage: 'es', includedLanguages: 'en,es', autoDisplay: false }, 'google_translate_element');
-        setTimeout(function () {
-          var savedLang = localStorage.getItem('citaspro_lang');
-          if (!savedLang) {
-            localStorage.setItem('citaspro_lang', 'es');
-            savedLang = 'es';
-          }
-          if (savedLang && savedLang === 'en') {
-            window.changeLanguage('en');
-          }
-          window.syncLanguageToggles();
-        }, 1000);
-      };
-    }
-
-    window.syncLanguageToggles = function () {
-      var isEn = localStorage.getItem('citaspro_lang') === 'en';
-      document.querySelectorAll('.lang-toggle').forEach(function (t) {
-        if (isEn) t.classList.add('on');
-        else t.classList.remove('on');
-        if (t.tagName === 'BUTTON') t.textContent = isEn ? 'ES' : 'EN';
-      });
-    };
-
-    window.toggleLanguage = function (el) {
-      var isEn = el.classList.toggle('on');
-      window.changeLanguage(isEn ? 'en' : 'es');
-      document.querySelectorAll('.lang-toggle').forEach(function (t) {
-        if (t !== el) t.classList[isEn ? 'add' : 'remove']('on');
-        if (t.tagName === 'BUTTON') t.textContent = isEn ? 'ES' : 'EN';
-      });
-    };
-
-    window.changeLanguage = function (langCode) {
-      var selectField = document.querySelector("select.goog-te-combo");
-      if (selectField) {
-        selectField.value = langCode;
-        selectField.dispatchEvent(new Event("change"));
-        localStorage.setItem('citaspro_lang', langCode);
-      } else {
-        setTimeout(function () { window.changeLanguage(langCode); }, 500);
-      }
-    };
-
-    initGoogleTranslate();
   </script>
 </body>
 

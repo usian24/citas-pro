@@ -66,7 +66,8 @@ html[data-theme="dark"] .shop-topbar {
   gap: 12px;
 }
 .shop-back-btn,
-.shop-theme-btn {
+.shop-theme-btn,
+.shop-lang-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -84,8 +85,10 @@ html[data-theme="dark"] .shop-topbar {
 }
 .shop-back-btn { padding: 0 12px; }
 .shop-theme-btn { width: 36px; padding: 0; }
+.shop-lang-btn { padding: 0 10px; font-size: 11.5px; font-weight: 700; }
 .shop-back-btn:hover,
-.shop-theme-btn:hover { border-color: var(--shop-ink-2); }
+.shop-theme-btn:hover,
+.shop-lang-btn:hover { border-color: var(--shop-ink-2); }
 
 .shop-brand-center {
   display: flex;
