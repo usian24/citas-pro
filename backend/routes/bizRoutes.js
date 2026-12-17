@@ -84,16 +84,69 @@ function _hashOffset(seedStr, mod) {
   return ((h >>> 0) % 1000) / 1000 * mod - (mod / 2);
 }
 
-function geoLocateBusiness(biz) {
-  const normCity = String(biz.city || '')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z]/g, '');
+const _geoCache = new Map();
+
+async function geocodeAddressFallback(biz) {
   const country = String(biz.country || 'ES').toUpperCase();
-  const base = CITY_COORDS[normCity] || COUNTRY_COORDS[country] || [20, -20];
-  return {
-    lat: +(base[0] + _hashOffset(biz.id + '_lat', 0.45)).toFixed(4),
-    lng: +(base[1] + _hashOffset(biz.id + '_lng', 0.45)).toFixed(4)
+  const city = String(biz.city || '').trim();
+  const addr = String(biz.addr || '').trim();
+  const cacheKey = `${country}|${city.toLowerCase()}|${addr.toLowerCase()}`;
+  if (_geoCache.has(cacheKey)) return _geoCache.get(cacheKey);
+
+  const normCity = city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  const normAddr = addr.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const looksLikeUrbanStreet = /\b(av|avenida|jr|jiron|calle|psj|pasaje|plaza|blvd|rua|street|st|ave|carrer|cl)\b|\d{2,}/.test(normAddr);
+
+  // Si conocemos el centro urbano de la ciudad y la dirección no especifica vía urbana exacta, usar el casco urbano real
+  if (CITY_COORDS[normCity] && !looksLikeUrbanStreet) {
+    const cityBase = CITY_COORDS[normCity];
+    const urbanCoords = {
+      lat: +(cityBase[0] + _hashOffset(biz.id + '_lat', 0.006)).toFixed(5),
+      lng: +(cityBase[1] + _hashOffset(biz.id + '_lng', 0.006)).toFixed(5)
+    };
+    _geoCache.set(cacheKey, urbanCoords);
+    return urbanCoords;
+  }
+
+  const baseFallback = CITY_COORDS[normCity] || COUNTRY_COORDS[country] || [20, -20];
+
+  if (city || addr) {
+    const queries = [];
+    if (addr && city && looksLikeUrbanStreet) queries.push(`${addr}, ${city}, ${country}`);
+    if (city) queries.push(`${city}, ${country}`);
+    for (const q of queries) {
+      try {
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), 1400);
+        const r = await fetch(
+          'https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q),
+          {
+            signal: ac.signal,
+            headers: { 'User-Agent': 'AIBookingDirectory/1.0 (https://citasproonline.com)' }
+          }
+        );
+        clearTimeout(timer);
+        if (r.ok) {
+          const arr = await r.json();
+          if (Array.isArray(arr) && arr[0] && arr[0].lat && arr[0].lon) {
+            const coords = {
+              lat: +(parseFloat(arr[0].lat) + _hashOffset(biz.id + '_lat', 0.006)).toFixed(5),
+              lng: +(parseFloat(arr[0].lon) + _hashOffset(biz.id + '_lng', 0.006)).toFixed(5)
+            };
+            _geoCache.set(cacheKey, coords);
+            return coords;
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  const fallback = {
+    lat: +(baseFallback[0] + _hashOffset(biz.id + '_lat', 0.008)).toFixed(5),
+    lng: +(baseFallback[1] + _hashOffset(biz.id + '_lng', 0.008)).toFixed(5)
   };
+  _geoCache.set(cacheKey, fallback);
+  return fallback;
 }
 
 function isBusinessMembershipActive(biz) {
@@ -137,7 +190,7 @@ router.get('/public-directory', async (req, res) => {
       countryCounts[c] = (countryCounts[c] || 0) + 1;
     });
 
-    const filtered = activeAll.filter(b => {
+    const filteredRaw = activeAll.filter(b => {
       const bCountry = String(b.country || 'ES').toUpperCase();
       if (countryFilter && countryFilter !== 'ALL' && bCountry !== countryFilter) return false;
       if (queryFilter) {
@@ -146,8 +199,10 @@ router.get('/public-directory', async (req, res) => {
         if (!hay.includes(queryFilter)) return false;
       }
       return true;
-    }).map(b => {
-      const coords = geoLocateBusiness(b);
+    });
+
+    const filtered = await Promise.all(filteredRaw.map(async (b) => {
+      const coords = await geocodeAddressFallback(b);
       return {
         id: b.id,
         name: b.name || 'Negocio',
@@ -162,7 +217,7 @@ router.get('/public-directory', async (req, res) => {
         lat: coords.lat,
         lng: coords.lng
       };
-    });
+    }));
 
     return res.status(200).json({
       businesses: filtered,

@@ -1,55 +1,32 @@
 'use strict';
 
 /* ══════════════════════════════════════════════════
-   DIRECTORY-MAP.JS — Mapa personalizado y buscador de negocios activos AI Booking
+   DIRECTORY-MAP.JS — Mapa real tipo Google Maps / Booksy con Leaflet
+   Pines tipo gota con foto circular de la barbería + etiqueta de ubicación
    Conectado a /api/public-directory (solo membresías vigentes)
    ══════════════════════════════════════════════════ */
 (function () {
   var COUNTRIES = [
-    { code: 'ALL', name: 'Todos los países', viewBox: '0 0 1000 500' },
-    { code: 'ES',  name: 'España',           viewBox: '410 86 145 92' },
-    { code: 'PE',  name: 'Perú',             viewBox: '215 215 150 115' },
-    { code: 'MX',  name: 'México',           viewBox: '140 135 160 110' },
-    { code: 'CO',  name: 'Colombia',         viewBox: '215 190 140 105' },
-    { code: 'AR',  name: 'Argentina',        viewBox: '230 285 160 135' },
-    { code: 'CL',  name: 'Chile',            viewBox: '220 275 150 135' },
-    { code: 'EC',  name: 'Ecuador',          viewBox: '205 205 140 100' },
-    { code: 'US',  name: 'Estados Unidos',   viewBox: '125 90 220 120' },
-    { code: 'BR',  name: 'Brasil',           viewBox: '250 205 180 140' },
-    { code: 'FR',  name: 'Francia',          viewBox: '425 74 140 90' },
-    { code: 'DE',  name: 'Alemania',         viewBox: '445 64 140 90' },
-    { code: 'PL',  name: 'Polonia',          viewBox: '470 62 140 90' },
-    { code: 'PT',  name: 'Portugal',         viewBox: '405 90 135 88' },
-    { code: 'GB',  name: 'Reino Unido',      viewBox: '420 60 135 88' },
-    { code: 'IE',  name: 'Irlanda',          viewBox: '412 62 130 85' },
-    { code: 'ZA',  name: 'Sudáfrica',        viewBox: '485 270 165 115' },
-    { code: 'DO',  name: 'Rep. Dominicana',  viewBox: '220 155 130 88' },
-    { code: 'VE',  name: 'Venezuela',        viewBox: '230 185 135 95' },
-    { code: 'NL',  name: 'Países Bajos',     viewBox: '440 65 130 85' }
-  ];
-
-  // Regiones continentales en proyección equirectangular (1000 x 500)
-  var CONTINENTS = [
-    // América del Norte & Centroamérica
-    'M 62 58 L 128 45 L 210 42 L 265 55 L 298 78 L 285 110 L 258 128 L 244 152 L 228 175 L 248 202 L 268 214 L 258 226 L 236 210 L 208 188 L 185 162 L 154 134 L 116 98 L 78 86 Z',
-    // Caribe (Cuba / RD)
-    'M 255 165 L 286 164 L 292 174 L 264 176 Z',
-    // Groenlandia
-    'M 328 24 L 395 22 L 412 48 L 368 68 L 332 54 Z',
-    // América del Sur
-    'M 272 222 L 322 222 L 368 242 L 402 272 L 392 315 L 352 365 L 322 418 L 304 452 L 288 446 L 282 396 L 264 335 L 248 274 L 256 238 Z',
-    // Europa (incluye Iberia, Francia, Alemania, Polonia, Italia)
-    'M 456 122 L 474 106 L 492 98 L 510 76 L 548 56 L 598 54 L 618 78 L 606 106 L 575 118 L 552 132 L 534 128 L 516 144 L 498 134 L 474 148 L 456 144 Z',
-    // Reino Unido & Irlanda
-    'M 452 84 L 468 82 L 472 104 L 456 106 Z M 436 92 L 448 92 L 448 106 L 436 106 Z',
-    // África
-    'M 458 162 L 522 158 L 578 170 L 616 205 L 635 232 L 602 288 L 584 345 L 556 382 L 530 374 L 514 316 L 495 270 L 452 246 L 438 205 Z',
-    // Asia
-    'M 596 58 L 718 46 L 842 54 L 912 78 L 892 122 L 856 146 L 844 185 L 814 218 L 784 242 L 750 226 L 718 248 L 682 214 L 638 212 L 608 175 L 586 136 Z',
-    // Japón / Islas Asia Oriental
-    'M 874 108 L 892 106 L 888 138 L 870 134 Z',
-    // Oceanía / Australia
-    'M 812 312 L 886 308 L 916 344 L 896 388 L 844 388 L 808 358 Z'
+    { code: 'ALL', name: 'Todos los países', lat: 14, lng: -32, zoom: 2 },
+    { code: 'ES',  name: 'España',           lat: 40.2, lng: -3.7, zoom: 6 },
+    { code: 'PE',  name: 'Perú',             lat: -9.8, lng: -75.2, zoom: 6 },
+    { code: 'MX',  name: 'México',           lat: 22.8, lng: -101.8, zoom: 5 },
+    { code: 'CO',  name: 'Colombia',         lat: 4.8, lng: -74.1, zoom: 6 },
+    { code: 'AR',  name: 'Argentina',        lat: -35.8, lng: -64.5, zoom: 5 },
+    { code: 'CL',  name: 'Chile',            lat: -34.2, lng: -71.0, zoom: 5 },
+    { code: 'EC',  name: 'Ecuador',          lat: -1.8, lng: -78.4, zoom: 7 },
+    { code: 'US',  name: 'Estados Unidos',   lat: 38.5, lng: -97.0, zoom: 4 },
+    { code: 'BR',  name: 'Brasil',           lat: -14.5, lng: -51.0, zoom: 4 },
+    { code: 'FR',  name: 'Francia',          lat: 46.5, lng: 2.3, zoom: 6 },
+    { code: 'DE',  name: 'Alemania',         lat: 51.1, lng: 10.4, zoom: 6 },
+    { code: 'PL',  name: 'Polonia',          lat: 52.0, lng: 19.3, zoom: 6 },
+    { code: 'PT',  name: 'Portugal',         lat: 39.6, lng: -8.1, zoom: 7 },
+    { code: 'GB',  name: 'Reino Unido',      lat: 54.0, lng: -2.4, zoom: 6 },
+    { code: 'IE',  name: 'Irlanda',          lat: 53.3, lng: -7.9, zoom: 7 },
+    { code: 'ZA',  name: 'Sudáfrica',        lat: -29.0, lng: 24.5, zoom: 5 },
+    { code: 'DO',  name: 'Rep. Dominicana',  lat: 18.8, lng: -70.2, zoom: 8 },
+    { code: 'VE',  name: 'Venezuela',        lat: 7.5, lng: -66.2, zoom: 6 },
+    { code: 'NL',  name: 'Países Bajos',     lat: 52.2, lng: 5.3, zoom: 7 }
   ];
 
   var state = {
@@ -58,10 +35,14 @@
     selectedCountry: 'ALL',
     searchQuery: '',
     selectedBizId: null,
-    currentVB: [0, 0, 1000, 500],
     loaded: false,
     error: ''
   };
+
+  var map = null;
+  var tileLayer = null;
+  var markersLayer = null;
+  var currentTileTheme = null;
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -87,10 +68,13 @@
     return c ? c.name : code;
   }
 
-  function projectCoords(lat, lng) {
-    var x = ((parseFloat(lng) || 0) + 180) / 360 * 1000;
-    var y = (90 - (parseFloat(lat) || 0)) / 180 * 500;
-    return { x: Math.max(8, Math.min(992, x)), y: Math.max(8, Math.min(492, y)) };
+  function formatNicePlace(b) {
+    var cityRaw = String(b.city || '').trim();
+    var cityFmt = cityRaw
+      ? cityRaw.replace(/\S+/g, function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); })
+      : '';
+    var cName = countryLabel(b.country);
+    return [cityFmt, cName].filter(Boolean).join(', ');
   }
 
   function parseHorarioRows(rawHorario) {
@@ -136,40 +120,29 @@
     });
   }
 
-  function setMapViewBox(vbStr) {
-    var svg = document.getElementById('dir-svg-map');
-    if (!svg) return;
-    var parts = String(vbStr || '0 0 1000 500').split(/\s+/).map(Number);
-    if (parts.length === 4 && parts.every(function (n) { return !isNaN(n); })) {
-      state.currentVB = parts;
-      svg.setAttribute('viewBox', parts.join(' '));
-    }
+  function isDarkMode() {
+    return document.documentElement.classList.contains('dark') || document.documentElement.getAttribute('data-theme') === 'dark';
   }
 
-  function zoomMap(factor) {
-    var vb = state.currentVB.slice();
-    var cx = vb[0] + vb[2] / 2;
-    var cy = vb[1] + vb[3] / 2;
-    var nw = Math.max(85, Math.min(1000, vb[2] * factor));
-    var nh = nw * 0.5;
-    var nx = Math.max(0, Math.min(1000 - nw, cx - nw / 2));
-    var ny = Math.max(0, Math.min(500 - nh, cy - nh / 2));
-    setMapViewBox([Math.round(nx), Math.round(ny), Math.round(nw), Math.round(nh)].join(' '));
+  function syncTileTheme() {
+    if (!map || typeof window.L === 'undefined') return;
+    if (tileLayer) return;
+
+    tileLayer = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
   }
 
-  function focusCountry(code) {
-    var c = COUNTRIES.find(function (x) { return x.code === code; });
-    setMapViewBox(c ? c.viewBox : '0 0 1000 500');
+  function flyToCountry(code) {
+    if (!map) return;
+    var c = COUNTRIES.find(function (x) { return x.code === code; }) || COUNTRIES[0];
+    map.setView([c.lat, c.lng], c.zoom, { animate: true });
   }
 
-  function focusBusiness(biz) {
-    if (!biz) return;
-    var pt = projectCoords(biz.lat, biz.lng);
-    var w = 150;
-    var h = 75;
-    var nx = Math.max(0, Math.min(1000 - w, pt.x - w / 2));
-    var ny = Math.max(0, Math.min(500 - h, pt.y - h / 2));
-    setMapViewBox([Math.round(nx), Math.round(ny), w, h].join(' '));
+  function flyToBusiness(biz) {
+    if (!map || !biz) return;
+    map.setView([parseFloat(biz.lat) || 0, parseFloat(biz.lng) || 0], 15, { animate: true });
   }
 
   function renderCountrySelectAndChips() {
@@ -186,7 +159,6 @@
     }
 
     if (chipsEl) {
-      // Mostrar "Todos", países con negocios activos y países principales
       var featuredCodes = ['ALL'];
       Object.keys(state.countriesCount).sort(function (a, b) {
         return (state.countriesCount[b] || 0) - (state.countriesCount[a] || 0);
@@ -211,7 +183,7 @@
           var code = btn.getAttribute('data-dir-country') || 'ALL';
           state.selectedCountry = code;
           state.selectedBizId = null;
-          focusCountry(code);
+          flyToCountry(code);
           renderAll();
         });
       });
@@ -219,29 +191,38 @@
   }
 
   function renderMapPins(matches) {
-    var layer = document.getElementById('dir-map-pins');
-    if (!layer) return;
-    var scaleFactor = Math.max(0.28, Math.min(1, state.currentVB[2] / 1000));
-    var r = +(6.5 * scaleFactor).toFixed(2);
-    var ringR = +(13 * scaleFactor).toFixed(2);
-    var fontSize = +(11 * scaleFactor).toFixed(2);
-    var sw = +(1.6 * scaleFactor).toFixed(2);
+    if (!map || !markersLayer || typeof window.L === 'undefined') return;
+    markersLayer.clearLayers();
 
-    layer.innerHTML = matches.map(function (b) {
-      var pt = projectCoords(b.lat, b.lng);
+    matches.forEach(function (b) {
       var selected = state.selectedBizId === b.id;
-      return '<g class="dir-pin' + (selected ? ' is-selected' : '') + '" data-biz-id="' + esc(b.id) + '" style="cursor:pointer">'
-        + (selected ? '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + ringR + '" fill="rgba(37,99,235,0.25)"/>' : '')
-        + '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + (selected ? (r * 1.25).toFixed(2) : r) + '" fill="' + (selected ? '#2563EB' : '#111318') + '" stroke="#FFFFFF" stroke-width="' + sw + '"/>'
-        + (selected ? '<text x="' + (pt.x + r * 1.6).toFixed(1) + '" y="' + (pt.y + fontSize * 0.35).toFixed(1) + '" font-size="' + fontSize + '" font-weight="700" class="dir-pin-label">' + esc(b.name) + '</text>' : '')
-        + '</g>';
-    }).join('');
+      var thumb = safeImg(b.logo || b.cover);
+      var nicePlace = formatNicePlace(b);
+      var pinHtml = '<div class="aib-pin-anchor' + (selected ? ' is-selected' : '') + '">'
+        + '  <div class="aib-pin-drop">'
+        + '    <div class="aib-pin-drop-photo"><img src="' + esc(thumb) + '" alt="' + esc(b.name) + '"/></div>'
+        + '  </div>'
+        + '  <div class="aib-pin-tag">'
+        + '    <div class="aib-pin-tag-name">' + esc(b.name) + '</div>'
+        + (nicePlace ? '    <div class="aib-pin-tag-loc">' + esc(nicePlace) + '</div>' : '')
+        + '  </div>'
+        + '</div>';
 
-    layer.querySelectorAll('.dir-pin').forEach(function (pin) {
-      pin.addEventListener('click', function () {
-        var id = pin.getAttribute('data-biz-id');
-        selectBusiness(id, true);
+      var icon = window.L.divIcon({
+        className: 'aib-leaflet-pin-wrap',
+        html: pinHtml,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0]
       });
+
+      var marker = window.L.marker([parseFloat(b.lat) || 0, parseFloat(b.lng) || 0], {
+        icon: icon,
+        zIndexOffset: selected ? 500 : 100
+      });
+      marker.on('click', function () {
+        selectBusiness(b.id, true);
+      });
+      marker.addTo(markersLayer);
     });
   }
 
@@ -275,8 +256,8 @@
 
     listEl.innerHTML = matches.map(function (b) {
       var selected = state.selectedBizId === b.id;
-      var thumb = safeImg(b.cover || b.logo);
-      var loc = [b.city, countryLabel(b.country)].filter(Boolean).join(', ');
+      var thumb = safeImg(b.logo || b.cover);
+      var loc = formatNicePlace(b);
       return '<button type="button" class="dir-biz-row' + (selected ? ' is-selected' : '') + '" data-biz-id="' + esc(b.id) + '">'
         + '<img class="dir-biz-thumb" src="' + esc(thumb) + '" alt="' + esc(b.name) + '" loading="lazy"/>'
         + '<div class="dir-biz-meta">'
@@ -302,14 +283,15 @@
     if (!biz) {
       box.innerHTML = '<div class="dir-detail-empty">'
         + '<div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--aib-blue);margin-bottom:6px">Vista previa del local</div>'
-        + '<div style="font-size:15px;font-weight:700;color:var(--aib-ink);margin-bottom:6px">Selecciona un negocio de la lista o del mapa</div>'
-        + '<p style="margin:0;font-size:13.5px;color:var(--aib-muted);line-height:1.55">Al tocar una barbería o estudio activo verás su foto principal, los días que opera, sus horarios disponibles y el acceso directo a su mini-página web.</p>'
+        + '<div style="font-size:15px;font-weight:700;color:var(--aib-ink);margin-bottom:6px">Selecciona un indicador en el mapa o de la lista</div>'
+        + '<p style="margin:0;font-size:13.5px;color:var(--aib-muted);line-height:1.55">Al tocar cualquier barbería o estudio activo verás su foto principal, su ubicación, los días que opera y sus horarios disponibles.</p>'
         + '</div>';
       return;
     }
 
     var heroPhoto = safeImg(biz.cover || biz.logo);
-    var loc = [biz.addr, biz.city, countryLabel(biz.country)].filter(Boolean).join(', ');
+    var nicePlace = formatNicePlace(biz);
+    var fullLoc = [biz.addr, nicePlace].filter(Boolean).join(' · ');
     var rows = parseHorarioRows(biz.horario);
     var openDays = rows.filter(function (r) { return r.open; }).map(function (r) { return r.day.slice(0, 3); });
     var daysLine = openDays.length ? openDays.join(' · ') : 'Consultar horarios en el portal';
@@ -322,7 +304,7 @@
       + '<div class="dir-detail-body">'
       + '  <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--aib-blue)">' + esc(biz.type || 'Barbería & Estudio') + '</div>'
       + '  <h3 class="dir-detail-name">' + esc(biz.name) + '</h3>'
-      + (loc ? '  <div class="dir-detail-loc">' + esc(loc) + '</div>' : '')
+      + (fullLoc ? '  <div class="dir-detail-loc">' + esc(fullLoc) + '</div>' : '')
       + '  <div class="dir-hours-title">Días de operación: <span>' + esc(daysLine) + '</span></div>'
       + '  <div class="dir-hours-grid">'
       +      rows.map(function (r) {
@@ -339,11 +321,11 @@
       + '</div>';
   }
 
-  function selectBusiness(id, shouldZoomPin) {
+  function selectBusiness(id, shouldFocusPin) {
     state.selectedBizId = id || null;
     var matches = getFilteredBusinesses();
     var target = matches.find(function (b) { return b.id === id; });
-    if (shouldZoomPin && target) focusBusiness(target);
+    if (shouldFocusPin && target) flyToBusiness(target);
     renderMapPins(matches);
     renderResultsList(matches);
     renderBusinessDetail(matches);
@@ -369,6 +351,13 @@
       state.countriesCount = (payload.countries && typeof payload.countries === 'object') ? payload.countries : {};
       state.loaded = true;
       renderAll();
+      // Si todos los locales iniciales pertenecen a un solo país, centrar suavemente ahí
+      if (state.allBusinesses.length > 0 && state.selectedCountry === 'ALL') {
+        var uniqCountries = Array.from(new Set(state.allBusinesses.map(function (b) { return b.country; })));
+        if (uniqCountries.length === 1) {
+          flyToCountry(uniqCountries[0]);
+        }
+      }
     } catch (e) {
       state.loaded = true;
       state.error = 'Directorio disponible al conectar con el servidor.';
@@ -376,12 +365,22 @@
     }
   }
 
-  function initMapSvg() {
-    var worldLayer = document.getElementById('dir-world-paths');
-    if (worldLayer) {
-      worldLayer.innerHTML = CONTINENTS.map(function (d) {
-        return '<path d="' + d + '"/>';
-      }).join('');
+  function initLeafletMap() {
+    var container = document.getElementById('dir-leaflet-map');
+    if (container && typeof window.L !== 'undefined' && !map) {
+      map = window.L.map(container, {
+        center: [-9.8, -75.2],
+        zoom: 3,
+        zoomControl: false,
+        scrollWheelZoom: false
+      });
+      markersLayer = window.L.layerGroup().addTo(map);
+      syncTileTheme();
+
+      if (typeof MutationObserver === 'function') {
+        var obs = new MutationObserver(syncTileTheme);
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+      }
     }
 
     var countrySelect = document.getElementById('dir-country-select');
@@ -389,7 +388,7 @@
       countrySelect.addEventListener('change', function () {
         state.selectedCountry = countrySelect.value || 'ALL';
         state.selectedBizId = null;
-        focusCountry(state.selectedCountry);
+        flyToCountry(state.selectedCountry);
         renderAll();
       });
     }
@@ -399,16 +398,17 @@
       searchInput.addEventListener('input', function () {
         state.searchQuery = searchInput.value || '';
         var matches = getFilteredBusinesses();
-        // Si todas las coincidencias pertenecen a un país y se buscó texto, centrar el mapa rápido ahí
         if (state.searchQuery.trim() && matches.length > 0) {
-          var firstCountry = matches[0].country;
           if (matches.length === 1) {
-            focusBusiness(matches[0]);
-          } else if (matches.every(function (m) { return m.country === firstCountry; })) {
-            focusCountry(firstCountry);
+            flyToBusiness(matches[0]);
+          } else {
+            var firstC = matches[0].country;
+            if (matches.every(function (m) { return m.country === firstC; })) {
+              flyToCountry(firstC);
+            }
           }
         } else if (!state.searchQuery.trim()) {
-          focusCountry(state.selectedCountry);
+          flyToCountry(state.selectedCountry);
         }
         renderAll();
       });
@@ -417,14 +417,14 @@
     var btnZoomIn = document.getElementById('dir-zoom-in');
     var btnZoomOut = document.getElementById('dir-zoom-out');
     var btnReset = document.getElementById('dir-zoom-reset');
-    if (btnZoomIn) btnZoomIn.addEventListener('click', function () { zoomMap(0.65); renderMapPins(getFilteredBusinesses()); });
-    if (btnZoomOut) btnZoomOut.addEventListener('click', function () { zoomMap(1.5); renderMapPins(getFilteredBusinesses()); });
+    if (btnZoomIn) btnZoomIn.addEventListener('click', function () { if (map) map.zoomIn(); });
+    if (btnZoomOut) btnZoomOut.addEventListener('click', function () { if (map) map.zoomOut(); });
     if (btnReset) btnReset.addEventListener('click', function () {
       state.selectedCountry = 'ALL';
       state.selectedBizId = null;
       if (searchInput) searchInput.value = '';
       state.searchQuery = '';
-      focusCountry('ALL');
+      flyToCountry('ALL');
       renderAll();
     });
 
@@ -433,8 +433,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMapSvg);
+    document.addEventListener('DOMContentLoaded', initLeafletMap);
   } else {
-    initMapSvg();
+    initLeafletMap();
   }
 })();

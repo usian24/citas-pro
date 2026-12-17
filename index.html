@@ -163,6 +163,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/web-editorial.css?v=4">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
   <style>
     /* ── Full-bleed Campaign Hero (Centrado, claro y sin opacar el fondo) ── */
     .el-hero {
@@ -827,9 +828,7 @@
     .dir-map-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 2 / 1;
-      min-height: 240px;
-      max-height: 440px;
+      height: clamp(320px, 46vw, 480px);
       border-radius: 5px;
       border: 1px solid var(--aib-border);
       background: #E8E5DD;
@@ -838,34 +837,117 @@
     }
     html.dark .dir-map-stage,
     html[data-theme="dark"] .dir-map-stage {
-      background: #181B22;
+      background: #14171F;
     }
-    #dir-svg-map {
+    #dir-leaflet-map {
       width: 100%;
       height: 100%;
+      z-index: 1;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #dir-leaflet-map .leaflet-tile-pane {
+      filter: saturate(0.45) contrast(1.04) brightness(1.02);
+    }
+    html.dark #dir-leaflet-map .leaflet-tile-pane,
+    html[data-theme="dark"] #dir-leaflet-map .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(192deg) brightness(88%) contrast(106%) saturate(135%);
+    }
+    .dir-map-stage .leaflet-control-attribution {
+      font-size: 9px;
+      opacity: 0.68;
+      background: rgba(255, 255, 255, 0.72) !important;
+      color: #333 !important;
+    }
+    html.dark .dir-map-stage .leaflet-control-attribution,
+    html[data-theme="dark"] .dir-map-stage .leaflet-control-attribution {
+      background: rgba(17, 20, 28, 0.76) !important;
+      color: #aaa !important;
+    }
+    .aib-leaflet-pin-wrap {
+      background: transparent !important;
+      border: none !important;
+    }
+    .aib-pin-anchor {
+      position: relative;
+      width: 0;
+      height: 0;
+    }
+    .aib-pin-drop {
+      position: absolute;
+      left: -23px;
+      bottom: 6px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: #111318;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    html.dark .aib-pin-drop,
+    html[data-theme="dark"] .aib-pin-drop {
+      background: #FFFFFF;
+      border-color: #14171F;
+    }
+    .aib-pin-drop-photo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      transform: rotate(45deg);
+      background: #2563EB;
+      flex-shrink: 0;
+    }
+    .aib-pin-drop-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
       display: block;
     }
-    #dir-world-paths path {
-      fill: #CFCAC0;
-      stroke: rgba(23, 23, 23, 0.14);
-      stroke-width: 0.6;
+    .aib-pin-anchor.is-selected .aib-pin-drop {
+      background: #2563EB;
+      border-color: #FFFFFF;
+      transform: rotate(-45deg) scale(1.1);
     }
-    html.dark #dir-world-paths path,
-    html[data-theme="dark"] #dir-world-paths path {
-      fill: #2B303C;
-      stroke: rgba(255, 255, 255, 0.1);
+    .aib-pin-tag {
+      position: absolute;
+      left: 28px;
+      bottom: 16px;
+      min-width: 132px;
+      max-width: 210px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      background: rgba(17, 20, 28, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #F4F5F7;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+      pointer-events: auto;
+      white-space: nowrap;
     }
-    .dir-pin-label {
-      fill: #111318;
-      paint-order: stroke;
-      stroke: #FFFFFF;
-      stroke-width: 2.2px;
-      font-family: Inter, sans-serif;
+    .aib-pin-anchor.is-selected .aib-pin-tag {
+      border-color: #2563EB;
     }
-    html.dark .dir-pin-label,
-    html[data-theme="dark"] .dir-pin-label {
-      fill: #F4F5F7;
-      stroke: #14171F;
+    .aib-pin-tag-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .aib-pin-tag-loc {
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(244, 245, 247, 0.72);
+      margin-top: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .dir-map-ctrls {
       position: absolute;
@@ -873,12 +955,12 @@
       right: 12px;
       display: flex;
       gap: 6px;
-      z-index: 4;
+      z-index: 450;
     }
     .dir-map-btn {
-      height: 30px;
-      min-width: 30px;
-      padding: 0 9px;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 10px;
       border-radius: 5px;
       border: 1px solid var(--aib-border-strong);
       background: var(--aib-surface);
@@ -887,24 +969,27 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
     .dir-map-legend {
       position: absolute;
-      bottom: 10px;
+      bottom: 12px;
       left: 12px;
       padding: 5px 10px;
       border-radius: 5px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       color: #171717;
       font-size: 11px;
       font-weight: 600;
-      border: 1px solid rgba(23, 23, 23, 0.12);
+      border: 1px solid rgba(23, 23, 23, 0.14);
+      z-index: 450;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     }
     html.dark .dir-map-legend,
     html[data-theme="dark"] .dir-map-legend {
-      background: rgba(20, 23, 31, 0.88);
+      background: rgba(20, 23, 31, 0.92);
       color: #F4F5F7;
-      border-color: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
     .dir-workspace {
@@ -1262,18 +1347,7 @@
         <div id="dir-country-chips" class="dir-chips"></div>
 
         <div class="dir-map-stage">
-          <svg id="dir-svg-map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa mundial interactivo de negocios AI Booking">
-            <g stroke="rgba(127,127,127,0.12)" stroke-width="0.6">
-              <line x1="0" y1="125" x2="1000" y2="125"/>
-              <line x1="0" y1="250" x2="1000" y2="250"/>
-              <line x1="0" y1="375" x2="1000" y2="375"/>
-              <line x1="250" y1="0" x2="250" y2="500"/>
-              <line x1="500" y1="0" x2="500" y2="500"/>
-              <line x1="750" y1="0" x2="750" y2="500"/>
-            </g>
-            <g id="dir-world-paths"></g>
-            <g id="dir-map-pins"></g>
-          </svg>
+          <div id="dir-leaflet-map" aria-label="Mapa interactivo de negocios activos AI Booking"></div>
           <div class="dir-map-ctrls">
             <button type="button" id="dir-zoom-in" class="dir-map-btn" aria-label="Acercar mapa">+</button>
             <button type="button" id="dir-zoom-out" class="dir-map-btn" aria-label="Alejar mapa">−</button>
@@ -1414,7 +1488,8 @@
 
   <script src="/assets/js/web-shell.js?v=6"></script>
   <script src="/assets/js/config-pais.js"></script>
-  <script src="/assets/js/directory-map.js?v=1"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/assets/js/directory-map.js?v=3"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       var urlParams = new URLSearchParams(window.location.search);
