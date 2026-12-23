@@ -1,28 +1,22 @@
 {
-  "name": "AI Booking",
-  "short_name": "AIB",
-  "description": "Sistema de citas 24/7, control de stock POS y mini página web para tu negocio.",
+  "name": "Ai booking",
+  "short_name": "Ai booking",
+  "description": "Sistema de citas 24/7, control de caja y mini página web para barberías y salones.",
   "start_url": "/app",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0D0F14",
-  "theme_color": "#2563EB",
+  "background_color": "#080f22",
+  "theme_color": "#3f86cf",
   "icons": [
     {
-      "src": "/assets/img/aib-icon.svg",
+      "src": "/assets/img/icon_t.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
-      "src": "/assets/img/apple-touch-icon.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/img/image.png",
-      "sizes": "512x512",
+      "src": "/assets/img/favicon.png",
+      "sizes": "256x256",
       "type": "image/png",
       "purpose": "any"
     }

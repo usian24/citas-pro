@@ -319,7 +319,7 @@ function createRealtimeNotification(workerId, bizId, notif) {
   if ('Notification' in window && Notification.permission === 'granted') {
     try {
       new Notification(notif.title, {
-        body: notif.detail || '', icon: '/assets/img/image.png',
+        body: notif.detail || '', icon: '/assets/img/favicon.png',
         tag: 'citaspro-' + notif.type, renotify: true
       });
     } catch (e) { }

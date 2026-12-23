@@ -21,7 +21,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AI Booking" />
-  <link rel="apple-touch-icon" href="assets/img/aib-icon.svg" />
+  <link rel="apple-touch-icon" href="assets/img/favicon.png" />
   <link rel="manifest" href="/manifest.json" />
   <title>AI Booking | Acceso y Reservas Online</title>
   <meta name="description"
@@ -29,8 +29,8 @@
   <meta name="robots" content="index, follow">
   <meta name="author" content="AI Booking">
   <link rel="canonical" href="https://citasproonline.com/app">
-  <link rel="icon" type="image/svg+xml" href="assets/img/aib-icon.svg">
-  <link rel="apple-touch-icon" href="assets/img/aib-icon.svg">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon.png">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="AI Booking">
@@ -74,28 +74,29 @@
     }
 
     .portal-bg {
-      background-color: #F4F3F0 !important;
-      background-image: url('assets/img/aib-hero.jpg') !important;
-      background-repeat: no-repeat !important;
-      background-position: center center !important;
-      background-size: cover !important;
-    }
-
-    html[data-theme="dark"] .portal-bg {
-      background-color: #0C0E14 !important;
+      background-color: #080f22 !important;
       background-image: url('assets/img/salon-bg.jpg') !important;
       background-repeat: no-repeat !important;
       background-position: center center !important;
       background-size: cover !important;
     }
 
-    html[data-theme="dark"] .portal-bg::before {
+    .portal-bg::before {
       content: '';
       position: fixed;
       inset: 0;
-      background: rgba(10, 12, 18, 0.44);
+      background: rgba(8, 15, 34, 0.45);
       pointer-events: none;
       z-index: 0;
+    }
+
+    html[data-theme="dark"] .portal-bg {
+      background-color: #080f22 !important;
+      background-image: url('assets/img/salon-bg.jpg') !important;
+    }
+
+    html[data-theme="dark"] .portal-bg::before {
+      background: rgba(8, 15, 34, 0.56);
     }
 
     @media (min-width: 900px) {
@@ -106,13 +107,13 @@
 
     /* GLASS PANEL CORE — Card azul cristalino traslúcido (borde ~6px) sobre la foto */
     .glass-panel {
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(11, 20, 40, 0.58);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(111, 201, 230, 0.28);
       border-radius: 28px;
       padding: 40px 32px;
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.36);
       width: 100%;
       max-width: 440px;
       display: flex;
@@ -124,26 +125,29 @@
     }
 
     html[data-theme="dark"] .glass-panel {
-      background: rgba(24, 58, 114, 0.32);
-      border: 1px solid rgba(147, 197, 253, 0.36);
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.42);
+      background: rgba(11, 20, 40, 0.66);
+      border: 1px solid rgba(111, 201, 230, 0.32);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.48);
     }
 
     .aib-portal-logo {
-      color: #171717;
+      color: #FFFFFF;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    html[data-theme="dark"] .aib-portal-logo {
-      color: #FFFFFF;
+    .aib-portal-logo img {
+      height: 44px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 4px 16px rgba(63, 134, 207, 0.45));
     }
 
     .glass-panel p {
       font-size: 14px;
-      color: rgba(23, 23, 23, 0.78);
+      color: rgba(255, 255, 255, 0.78);
       margin-bottom: 32px;
       text-align: center;
       font-weight: 500;
@@ -151,14 +155,14 @@
     }
 
     html[data-theme="dark"] .glass-panel p {
-      color: rgba(255, 255, 255, 0.7);
+      color: rgba(255, 255, 255, 0.74);
     }
 
     /* SEARCH BOX */
     .portal-search-label {
       font-size: 11px;
       font-weight: 700;
-      color: var(--blue);
+      color: #8fc4ff;
       letter-spacing: 2px;
       text-transform: uppercase;
       margin-bottom: 12px;
@@ -166,29 +170,29 @@
     }
 
     html[data-theme="dark"] .portal-search-label {
-      color: #8AB4F8;
+      color: #8fc4ff;
     }
 
     #s-portal .portal-search-box {
-      background: rgba(255, 255, 255, 0.48);
-      border: 1.5px solid rgba(17, 17, 19, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
     }
 
     html[data-theme="dark"] #s-portal .portal-search-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
     }
 
     .portal-search-box svg {
-      stroke: rgba(23, 23, 23, 0.65);
+      stroke: rgba(255, 255, 255, 0.7);
     }
 
     html[data-theme="dark"] .portal-search-box svg {
-      stroke: rgba(255, 255, 255, 0.6);
+      stroke: rgba(255, 255, 255, 0.7);
     }
 
     .portal-search-box input {
-      color: #171717;
+      color: #ffffff;
     }
 
     html[data-theme="dark"] .portal-search-box input {
@@ -196,7 +200,7 @@
     }
 
     .portal-search-box input::placeholder {
-      color: rgba(23, 23, 23, 0.55);
+      color: rgba(255, 255, 255, 0.58);
     }
 
     html[data-theme="dark"] .portal-search-box input::placeholder {
@@ -204,12 +208,12 @@
     }
 
     .glass-panel .divider {
-      color: rgba(23, 23, 23, 0.65);
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .glass-panel .divider::before,
     .glass-panel .divider::after {
-      border-bottom-color: rgba(17, 17, 19, 0.12);
+      border-bottom-color: rgba(255, 255, 255, 0.14);
     }
 
     html[data-theme="dark"] .glass-panel .divider {
@@ -226,15 +230,15 @@
       width: 38px;
       height: 38px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.42);
-      border: 1px solid rgba(17, 17, 19, 0.12);
+      background: rgba(11, 20, 40, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      color: #171717;
+      color: #FFFFFF;
       font-weight: 800;
       font-size: 13px;
       flex-shrink: 0;
@@ -242,7 +246,7 @@
     }
 
     .portal-top-btn:hover {
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(11, 20, 40, 0.78);
     }
 
     html[data-theme="dark"] .portal-top-btn {
@@ -339,13 +343,13 @@
     }
 
     .btn-login-new {
-      background: rgba(255, 255, 255, 0.45);
-      color: #171717;
-      border: 1px solid rgba(17, 17, 19, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .btn-login-new:hover {
-      background: rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     html[data-theme="dark"] .btn-login-new {
@@ -407,16 +411,9 @@
     </div>
 
     <div class="glass-panel fu">
-      <!-- Logo AI Booking -->
-      <div class="aib-portal-logo notranslate" aria-label="AI Booking">
-        <svg width="210" height="48" viewBox="0 0 232 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="2" y="4" width="60" height="44" rx="10" stroke="currentColor" stroke-width="3.2" />
-          <path d="M15.8 36L23.1 16H27.4L34.7 36H30.3L28.7 31.3H21.7L20.1 36H15.8ZM22.8 27.9H27.6L25.2 20.6L22.8 27.9Z"
-            fill="currentColor" />
-          <rect x="38.2" y="16" width="4.3" height="20" rx="0.8" fill="currentColor" />
-          <text x="72" y="36" fill="currentColor" font-family="Inter, Helvetica Neue, Arial, sans-serif" font-size="31"
-            font-weight="800" letter-spacing="-1.1">booking</text>
-        </svg>
+      <!-- Logo Ai booking -->
+      <div class="aib-portal-logo notranslate" aria-label="Ai booking">
+        <img src="assets/img/wordmark_t.png" alt="Ai booking" />
       </div>
       <p>Gestión inteligente para tu negocio</p>
 
@@ -459,18 +456,10 @@
   <!-- LOADER GLOBAL TEMPORAL PARA RUTAS DIRECTAS -->
   <div class="scr on portal-bg" id="s-global-loader"
     style="position:fixed;top:0;left:0;width:100vw;height:100vh;flex-direction:column;align-items:center;justify-content:center;z-index:99999;">
-    <svg width="210" height="48" viewBox="0 0 232 52" fill="none" xmlns="http://www.w3.org/2000/svg"
-      class="aib-portal-logo"
-      style="position:relative;z-index:10;margin-bottom:22px;animation:pulse 2s infinite ease-in-out;">
-      <rect x="2" y="4" width="60" height="44" rx="10" stroke="currentColor" stroke-width="3.2" />
-      <path d="M15.8 36L23.1 16H27.4L34.7 36H30.3L28.7 31.3H21.7L20.1 36H15.8ZM22.8 27.9H27.6L25.2 20.6L22.8 27.9Z"
-        fill="currentColor" />
-      <rect x="38.2" y="16" width="4.3" height="20" rx="0.8" fill="currentColor" />
-      <text x="72" y="36" fill="currentColor" font-family="Inter, Helvetica Neue, Arial, sans-serif" font-size="31"
-        font-weight="800" letter-spacing="-1.1">booking</text>
-    </svg>
+    <img src="assets/img/wordmark_t.png" alt="Ai booking" class="notranslate"
+      style="position:relative;z-index:10;height:48px;width:auto;margin-bottom:24px;filter:drop-shadow(0 6px 22px rgba(63,134,207,.55));animation:pulse 2s infinite ease-in-out;" />
     <div
-      style="position:relative;z-index:10;width:28px;height:28px;border:3px solid rgba(74,127,212,.2);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;">
+      style="position:relative;z-index:10;width:28px;height:28px;border:3px solid rgba(111,201,230,.28);border-top-color:#6fc9e6;border-radius:50%;animation:spin 1s linear infinite;">
     </div>
   </div>
 
@@ -534,7 +523,7 @@
   <script src="assets/js/workers.js?v=1004"></script>
   <script src="assets/js/notifications.js?v=1000"></script>
   <script src="assets/js/finanzas-realdata.js?v=1000"></script>
-  <script src="assets/js/realtime.js?v=1002"></script>
+  <script src="assets/js/realtime.js?v=1003"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="assets/js/client-portal.js?v=1009"></script>
   <script src="assets/js/script-tienda.js?v=1005"></script>
