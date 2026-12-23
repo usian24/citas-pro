@@ -37,7 +37,7 @@ apiApp.use((req, res, next) => {
 });
 
 // Rutas limpias (equivalentes a Vercel cleanUrls / vercel.json)
-['app', 'tienda', 'nosotros', 'negocio', 'para-quien', 'privacidad', 'reembolsos', 'terminos'].forEach((page) => {
+['app', 'tienda', 'nosotros', 'para-quien', 'privacidad', 'reembolsos', 'terminos'].forEach((page) => {
   apiApp.get('/' + page, (req, res) => {
     res.sendFile(path.join(__dirname, page + '.html'));
   });

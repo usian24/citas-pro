@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" aria-label="Ai booking">
+  <defs>
+    <linearGradient id="aibBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#30E0FF"/>
+      <stop offset="48%" stop-color="#199EFF"/>
+      <stop offset="100%" stop-color="#0564FF"/>
+    </linearGradient>
+    <linearGradient id="aibStroke" x1="28" y1="24" x2="100" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E6F4FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#aibBg)"/>
+  <rect x="28" y="34" width="72" height="66" rx="13" stroke="url(#aibStroke)" stroke-width="8"/>
+  <path d="M28 49H100" stroke="url(#aibStroke)" stroke-width="1" opacity="0.25"/>
+  <rect x="28" y="34" width="72" height="16" rx="8" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="44" y="21" width="9" height="24" rx="4.5" fill="#FFFFFF"/>
+  <rect x="75" y="21" width="9" height="24" rx="4.5" fill="#FFFFFF"/>
+  <path d="M48 70.5L59 81.5L81 59.5" stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

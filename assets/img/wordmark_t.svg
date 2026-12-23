@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 86" fill="none" aria-label="Ai booking">
+  <defs>
+    <linearGradient id="aibWmGrad" x1="6" y1="6" x2="96" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4DE6FF"/>
+      <stop offset="52%" stop-color="#1EA4FF"/>
+      <stop offset="100%" stop-color="#0768FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="5" y="8" width="94" height="70" rx="17" stroke="url(#aibWmGrad)" stroke-width="6"/>
+  <path d="M23.5 60L36.2 26H44.6L57.3 60H48.6L46.1 52.8H34.7L32.2 60H23.5ZM36.9 45.9H43.9L40.4 35.1L36.9 45.9Z" fill="url(#aibWmGrad)"/>
+  <rect x="64" y="26" width="8.5" height="34" rx="1.6" fill="url(#aibWmGrad)"/>
+  <text x="114" y="61" fill="#FFFFFF" font-family="Poppins, Inter, 'Segoe UI', Arial, sans-serif" font-size="53" font-weight="800" letter-spacing="-1.6">booking</text>
+</svg>

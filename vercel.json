@@ -14,10 +14,6 @@
       "destination": "/nosotros.html"
     },
     {
-      "source": "/negocio",
-      "destination": "/negocio.html"
-    },
-    {
       "source": "/para-quien",
       "destination": "/para-quien.html"
     },
