@@ -668,7 +668,7 @@ async function forceCloudSync() {
 
         if (typeof CUR !== 'undefined' && CUR && typeof initBizPanel === 'function') {
           CUR = DB.businesses.find(function (b) { return b.id === CUR.id; }) || CUR;
-          initBizPanel();
+          initBizPanel(true);
         }
 
         if (typeof CUR_WORKER !== 'undefined' && CUR_WORKER && DB.currentWorker) {
@@ -678,7 +678,7 @@ async function forceCloudSync() {
             var freshWorker = (freshBiz.workers || []).find(function (w) { return w.id === DB.currentWorker.workerId; });
             if (freshWorker) {
               CUR_WORKER = freshWorker;
-              if (typeof initWorkerPanel === 'function') initWorkerPanel();
+              if (typeof initWorkerPanel === 'function') initWorkerPanel(true);
             }
           }
         }
@@ -713,8 +713,8 @@ async function forceCloudSync() {
               if (freshWk) CUR_WORKER = freshWk;
             }
             saveDB();
-            if (DB.currentBiz && typeof initBizPanel === 'function') initBizPanel();
-            if (DB.currentWorker && typeof initWorkerPanel === 'function') initWorkerPanel();
+            if (DB.currentBiz && typeof initBizPanel === 'function') initBizPanel(true);
+            if (DB.currentWorker && typeof initWorkerPanel === 'function') initWorkerPanel(true);
           }
         }
       }

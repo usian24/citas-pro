@@ -13,7 +13,7 @@
     }
   })();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Ai booking | App de gestión y reservas para barberías y salones</title>
 <meta name="description" content="Tu agenda, más simple: gestiona tus citas 24/7, protégete ante las ausencias, cobra en segundos y convierte cada corte en un cliente que vuelve. Todo desde cualquier dispositivo." />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -55,9 +55,10 @@
     --glow:0 10px 26px -12px rgba(63,134,207,.42);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:'Poppins',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:'Poppins',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
   a{text-decoration:none;color:inherit}
+  button,a{touch-action:manipulation}
   img{max-width:100%;display:block}
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;cursor:pointer;border:none;border-radius:999px;padding:15px 30px;transition:transform .15s ease,box-shadow .2s ease,background .2s ease}
@@ -73,7 +74,7 @@
   .logo-dark .logo-img{height:30px}
 
   /* announcement */
-  .announce{background:#060b18;color:#9fd0ff;text-align:center;font-size:14px;font-weight:600;padding:11px 44px;position:relative}
+  .announce{background:#060b18;color:#9fd0ff;text-align:center;font-size:14px;font-weight:600;padding:max(10px, env(safe-area-inset-top)) 44px 11px;position:relative}
   .announce a{text-decoration:underline;text-underline-offset:3px;color:#cfe6ff}
   .announce .x{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#fff;opacity:.5;font-size:18px;cursor:pointer;background:none;border:none;line-height:1}
 
@@ -212,16 +213,15 @@
 
   /* business types */
   .types{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:40px}
-  .type{border-radius:22px;min-height:200px;padding:22px;display:flex;align-items:flex-end;color:#fff;font-weight:700;font-size:18px;position:relative;overflow:hidden;transition:transform .2s;border:1px solid rgba(63,134,207,.2)}
-  .type:hover{transform:translateY(-5px)}
-  .type::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.5))}
-  .type span{position:relative;z-index:2}
-  .type .em{position:absolute;top:18px;left:18px;font-size:30px;z-index:2}
-  .t1{background:linear-gradient(145deg,#1a3356,#0f1a2c)}
-  .t2{background:linear-gradient(145deg,#1b3a58,#0b1220)}
-  .t3{background:linear-gradient(145deg,#1c2a4e,#10162c)}
-  .t4{background:linear-gradient(145deg,#214260,#0b1220)}
-  .t5{background:linear-gradient(145deg,#1a3758,#0f1a2c)}
+  .type{border-radius:22px;min-height:260px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease;border:1px solid rgba(63,134,207,.24);background:#0b1630}
+  .type:hover{transform:translateY(-5px);box-shadow:0 24px 44px -22px rgba(8,15,34,.55)}
+  .type img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s ease;z-index:0}
+  .type:hover img{transform:scale(1.06)}
+  .type::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,15,34,.28) 0%,rgba(8,15,34,.55) 48%,rgba(6,11,24,.92) 100%);z-index:1}
+  .type .em{position:relative;z-index:2;width:44px;height:44px;border-radius:14px;background:rgba(8,15,34,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .type .tinfo{position:relative;z-index:2}
+  .type .tinfo strong{display:block;font-weight:800;font-size:19px;line-height:1.15;margin-bottom:6px;letter-spacing:-.01em}
+  .type .tinfo p{font-size:13px;line-height:1.45;color:rgba(235,244,255,.86);font-weight:400;margin:0}
 
   /* steps */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:46px}
@@ -252,7 +252,7 @@
   .q .ans p{padding:0 24px 22px;color:var(--muted);font-size:15.5px;font-weight:400}
 
   /* footer */
-  footer{background:var(--navy);color:#b9c6d9;padding:64px 0 30px;margin-top:70px}
+  footer{background:var(--navy);color:#b9c6d9;padding:64px 0 max(30px, env(safe-area-inset-bottom));margin-top:70px}
   .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
   .fcol h4{color:#fff;font-size:15px;margin-bottom:16px}
   .fcol a{display:block;color:#9fb0c9;font-size:14px;margin-bottom:10px;font-weight:500}
@@ -263,7 +263,7 @@
   .fbottom .social{display:flex;gap:16px;font-size:18px}
 
   /* mobile menu */
-  .mobile-menu{display:none;position:fixed;inset:0;z-index:60;background:var(--navy);padding:26px;overflow-y:auto}
+  .mobile-menu{display:none;position:fixed;inset:0;min-height:100dvh;z-index:60;background:var(--navy);padding:max(24px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));overflow-y:auto;-webkit-overflow-scrolling:touch}
   .mobile-menu.open{display:block}
   .mobile-menu .top{display:flex;justify-content:space-between;align-items:center}
   .mobile-menu .close{background:none;border:none;color:#fff;font-size:30px;cursor:pointer;line-height:1}
@@ -295,7 +295,8 @@
     .rating{font-size:12.5px;margin-top:8px;gap:6px}
     .phone{width:262px}
     .phone-stage{margin-top:18px}
-    .types{grid-template-columns:1fr}
+    .types{grid-template-columns:1fr;gap:14px}
+    .type{min-height:196px;padding:18px}
     .fgrid{grid-template-columns:1fr}
     .price-tag{font-size:46px}
     .price-inner{padding:36px 24px}
@@ -528,11 +529,46 @@
   </div>
   <div class="wrap">
     <div class="types">
-      <a href="/app?action=register" class="type t1"><span class="em">💈</span><span>Barberías</span></a>
-      <a href="/app?action=register" class="type t2"><span class="em">✂️</span><span>Peluquerías</span></a>
-      <a href="/app?action=register" class="type t3"><span class="em">💅</span><span>Estudios de uñas</span></a>
-      <a href="/app?action=register" class="type t4"><span class="em">💆</span><span>Spa y masajes</span></a>
-      <a href="/app?action=register" class="type t5"><span class="em">🖊️</span><span>Tatuajes y estética</span></a>
+      <a href="/app?action=register" class="type">
+        <img src="/assets/img/barber-hands.jpg" alt="Barberías con Ai booking" loading="lazy" />
+        <span class="em" aria-hidden="true">💈</span>
+        <div class="tinfo">
+          <strong>Barberías</strong>
+          <p>Cortes, fades, agenda por barbero y control de caja diaria.</p>
+        </div>
+      </a>
+      <a href="/app?action=register" class="type">
+        <img src="/assets/img/salon-bg.jpg" alt="Peluquerías con Ai booking" loading="lazy" />
+        <span class="em" aria-hidden="true">✂️</span>
+        <div class="tinfo">
+          <strong>Peluquerías</strong>
+          <p>Coloración, peinados, gestión de turnos y recordatorios automáticos.</p>
+        </div>
+      </a>
+      <a href="/app?action=register" class="type">
+        <img src="/assets/img/nail-salon.jpg" alt="Estudios de uñas con Ai booking" loading="lazy" />
+        <span class="em" aria-hidden="true">💅</span>
+        <div class="tinfo">
+          <strong>Estudios de uñas</strong>
+          <p>Manicura, reservas 24/7 y tarjeta de puntos para fidelizar clientas.</p>
+        </div>
+      </a>
+      <a href="/app?action=register" class="type">
+        <img src="/assets/img/massage-spa.jpg" alt="Spa y masajes con Ai booking" loading="lazy" />
+        <span class="em" aria-hidden="true">💆</span>
+        <div class="tinfo">
+          <strong>Spa y masajes</strong>
+          <p>Sesiones, cabinas, control de horarios y menos ausencias.</p>
+        </div>
+      </a>
+      <a href="/app?action=register" class="type">
+        <img src="/assets/img/tattoo.jpg" alt="Tatuajes y estética con Ai booking" loading="lazy" />
+        <span class="em" aria-hidden="true">🖊️</span>
+        <div class="tinfo">
+          <strong>Tatuajes y estética</strong>
+          <p>Citas largas, historial de clientes y enlace directo en Instagram.</p>
+        </div>
+      </a>
     </div>
   </div>
 </section>

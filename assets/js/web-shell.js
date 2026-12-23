@@ -12,7 +12,7 @@
     var s = document.createElement('style');
     s.id = 'aib-boss-shell-css';
     s.textContent = ''
-      + '.aib-announce{background:#060b18;color:#9fd0ff;text-align:center;font-size:14px;font-weight:600;padding:11px 44px;position:relative;font-family:"Poppins",system-ui,-apple-system,sans-serif}'
+      + '.aib-announce{background:#060b18;color:#9fd0ff;text-align:center;font-size:14px;font-weight:600;padding:max(10px,env(safe-area-inset-top)) 44px 11px;position:relative;font-family:"Poppins",system-ui,-apple-system,sans-serif}'
       + '.aib-announce a{text-decoration:underline;text-underline-offset:3px;color:#cfe6ff}'
       + '.aib-announce .x{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#fff;opacity:.5;font-size:18px;cursor:pointer;background:none;border:none;line-height:1}'
       + '.aib-header-wrap{position:sticky;top:0;z-index:50}'

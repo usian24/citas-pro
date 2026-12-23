@@ -24,7 +24,7 @@ function showWorkerPanel() {
 }
 if (typeof registerFCMToken === 'function') registerFCMToken();
 
-function initWorkerPanel() {
+function initWorkerPanel(preserveTab) {
   if (!CUR_WORKER || !CUR) return;
 
   if (typeof window.autoCompletePastAppointments === 'function') {
@@ -84,7 +84,13 @@ function initWorkerPanel() {
 
   if (typeof renderWorkerHomeStats === 'function') renderWorkerHomeStats();
 
-  workerTab('home');
+  var activePane = document.querySelector('#s-worker .pane.on');
+  var currentTab = activePane && activePane.id ? activePane.id.replace(/^wp-/, '') : '';
+  if (preserveTab && currentTab) {
+    navigateToWorkerState(currentTab, true);
+  } else {
+    workerTab('home');
+  }
 
   // ── Si ya tiene permiso, suscribir automáticamente ──
   if ('serviceWorker' in navigator && 'PushManager' in window && Notification.permission === 'granted') {
@@ -238,7 +244,7 @@ window.toggleWorkerPush = function () {
       Notification.requestPermission().then(function (p) {
         if (p === 'granted') {
           tgl.classList.add('on');
-          initWorkerPanel(); // Se encarga de suscribir
+          initWorkerPanel(true); // Mantener la pestaña actual al activar notificaciones
           toast('Notificaciones activadas', '#22C55E');
         } else {
           toast('Permiso denegado', '#EF4444');
@@ -671,7 +677,7 @@ function saveWorkerProfile() {
   var nm = sanitizeText(V('wk-pf-nm'));
   if (!nm) { toast('El nombre no puede estar vacío', '#EF4444'); return; }
   CUR_WORKER.name = nm; CUR_WORKER.phone = sanitizeText(V('wk-pf-phone')); CUR_WORKER.spec = sanitizeText(V('wk-pf-spec'));
-  syncWorkerToCloud(); saveDB(); initWorkerPanel(); toast('Perfil guardado', '#4A7FD4');
+  syncWorkerToCloud(); saveDB(); initWorkerPanel(true); toast('Perfil guardado', '#4A7FD4');
 }
 
 function saveWorkerPassword() {

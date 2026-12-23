@@ -503,7 +503,7 @@ function copyLink() {
 /* ══════════════════════════
    INIT PANEL DUEÑO
 ══════════════════════════ */
-function initBizPanel() {
+function initBizPanel(preserveTab) {
   if (!CUR) return;
 
   if (typeof window.autoCompletePastAppointments === 'function') {
@@ -562,7 +562,13 @@ function initBizPanel() {
   // 🚀 INYECTAMOS LA LÓGICA DE PAGOS AQUÍ (Justo antes de abrir el tab)
   configurarBotonesDePago();
 
-  bizTab('home');
+  var activePane = document.querySelector('#s-biz .pane.on');
+  var currentTab = activePane && activePane.id ? activePane.id.replace(/^bp-/, '') : '';
+  if (preserveTab && currentTab) {
+    navigateToBizState(currentTab, true);
+  } else {
+    bizTab('home');
+  }
 }
 
 function initProfile() {

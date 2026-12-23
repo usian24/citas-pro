@@ -891,11 +891,15 @@ window.onload = async function () {
     }
   });
 
-  // Establecer estado inicial al cargar la app
+  // Establecer estado inicial al cargar la app sin sobrescribir la pestaña activa
   setTimeout(() => {
-    if (G('s-biz').classList.contains('on')) navigateToBizState('home', true);
-    else if (G('s-worker').classList.contains('on')) navigateToWorkerState('home', true);
-    else if (G('s-admin').classList.contains('on')) navigateToAdminState('dashboard', true);
+    if (G('s-biz').classList.contains('on')) {
+      if (!document.querySelector('#s-biz .pane.on')) navigateToBizState('home', true);
+    } else if (G('s-worker').classList.contains('on')) {
+      if (!document.querySelector('#s-worker .pane.on')) navigateToWorkerState('home', true);
+    } else if (G('s-admin').classList.contains('on')) {
+      if (!document.querySelector('#s-admin .pane.on')) navigateToAdminState('dashboard', true);
+    }
   }, 500);
 
 }; // <-- cierre del window.onload
