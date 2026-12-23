@@ -238,7 +238,7 @@ function renderDash() {
   H('ds-recent', recent.map(bizCardH).join(''));
 }
 
-function planTag(plan) { 
+function planTag(plan) {
   const m = {
     active: { c: '#22C55E', l: 'Activo' },
     pro: { c: '#22C55E', l: 'Activo' },
@@ -286,24 +286,24 @@ function renderAdminPaises() {
     }
   });
 
- // Precios sincronizados con config-pais.js (PRECIO_SUSCRIPCION_USD)
- const ppp = (typeof PRECIO_SUSCRIPCION_USD !== 'undefined' && PRECIO_SUSCRIPCION_USD) ? PRECIO_SUSCRIPCION_USD : {};
- const countryData = {
-  'US': { name: 'Estados Unidos', currency: 'USD', symbol: '$', price: ppp.US || 11.50 },
-  'ES': { name: 'España', currency: 'USD', symbol: '$', price: ppp.ES || 11.50 },
-  'MX': { name: 'México', currency: 'USD', symbol: '$', price: ppp.MX || 7.00 },
-  'CL': { name: 'Chile', currency: 'USD', symbol: '$', price: ppp.CL || 6.50 },
-  'PE': { name: 'Perú', currency: 'USD', symbol: '$', price: ppp.PE || 6.00 },
-  'CO': { name: 'Colombia', currency: 'USD', symbol: '$', price: ppp.CO || 5.00 },
-  'AR': { name: 'Argentina', currency: 'USD', symbol: '$', price: ppp.AR || 4.00 },
-  'EC': { name: 'Ecuador', currency: 'USD', symbol: '$', price: ppp.EC || 6.00 },
-  'DO': { name: 'Rep. Dominicana', currency: 'USD', symbol: '$', price: ppp.DO || 6.00 },
-  'VE': { name: 'Venezuela', currency: 'USD', symbol: '$', price: ppp.VE || 6.00 },
-  'BR': { name: 'Brasil', currency: 'USD', symbol: '$', price: ppp.BR || 6.00 },
-  'DE': { name: 'Alemania', currency: 'USD', symbol: '$', price: ppp.DEFAULT || 11.50 },
-  'NL': { name: 'Holanda', currency: 'USD', symbol: '$', price: ppp.DEFAULT || 11.50 },
-  'FR': { name: 'Francia', currency: 'USD', symbol: '$', price: ppp.DEFAULT || 11.50 }
- };
+  // Precios sincronizados con config-pais.js (PRECIO_SUSCRIPCION_USD)
+  const ppp = (typeof PRECIO_SUSCRIPCION_USD !== 'undefined' && PRECIO_SUSCRIPCION_USD) ? PRECIO_SUSCRIPCION_USD : {};
+  const countryData = {
+    'US': { name: 'Estados Unidos', currency: 'USD', symbol: '$', price: ppp.US || 11.50 },
+    'ES': { name: 'España', currency: 'USD', symbol: '$', price: ppp.ES || 11.50 },
+    'MX': { name: 'México', currency: 'USD', symbol: '$', price: ppp.MX || 7.00 },
+    'CL': { name: 'Chile', currency: 'USD', symbol: '$', price: ppp.CL || 6.50 },
+    'PE': { name: 'Perú', currency: 'USD', symbol: '$', price: ppp.PE || 6.00 },
+    'CO': { name: 'Colombia', currency: 'USD', symbol: '$', price: ppp.CO || 5.00 },
+    'AR': { name: 'Argentina', currency: 'USD', symbol: '$', price: ppp.AR || 4.00 },
+    'EC': { name: 'Ecuador', currency: 'USD', symbol: '$', price: ppp.EC || 6.00 },
+    'DO': { name: 'Rep. Dominicana', currency: 'USD', symbol: '$', price: ppp.DO || 6.00 },
+    'VE': { name: 'Venezuela', currency: 'USD', symbol: '$', price: ppp.VE || 6.00 },
+    'BR': { name: 'Brasil', currency: 'USD', symbol: '$', price: ppp.BR || 6.00 },
+    'DE': { name: 'Alemania', currency: 'USD', symbol: '$', price: ppp.DEFAULT || 11.50 },
+    'NL': { name: 'Holanda', currency: 'USD', symbol: '$', price: ppp.DEFAULT || 11.50 },
+    'FR': { name: 'Francia', currency: 'USD', symbol: '$', price: ppp.DEFAULT || 11.50 }
+  };
 
   const flags = {
     'ES': '🇪🇸', 'CO': '🇨🇴', 'MX': '🇲🇽', 'AR': '🇦🇷', 'DE': '🇩🇪',
@@ -314,22 +314,22 @@ function renderAdminPaises() {
   const paises = Object.keys(countryData);
 
   paises.forEach(function (codigo) {
-      const cfg = countryData[codigo];
-      const flag = flags[codigo] || '🌍';
-      const count = bizCount[codigo] || 0;
-      const activos = activeCount[codigo] || 0;
+    const cfg = countryData[codigo];
+    const flag = flags[codigo] || '🌍';
+    const count = bizCount[codigo] || 0;
+    const activos = activeCount[codigo] || 0;
 
-      const mrrTotal = activos * cfg.price;
-      const mrrStr = cfg.symbol + ' ' + mrrTotal.toLocaleString('en-US');
+    const mrrTotal = activos * cfg.price;
+    const mrrStr = cfg.symbol + ' ' + mrrTotal.toLocaleString('en-US');
 
-      html += '<tr style="border-bottom:1px solid var(--b)">';
-      html += '<td style="padding:14px 16px;font-weight:800;font-size:14px">' + flag + ' ' + codigo + '</td>';
-      html += '<td style="padding:14px 16px;color:var(--t2)">' + san(cfg.name) + ' <strong style="color:var(--text)">(' + san(cfg.currency) + ')</strong></td>';
-      html += '<td style="padding:14px 16px;font-weight:900;color:var(--green)">' + cfg.symbol + cfg.price.toLocaleString('en-US') + '<span style="font-size:10px;font-weight:normal;color:var(--muted)">/mes</span></td>';
-      html += '<td style="padding:14px 16px;">' + (count > 0 ? '<span style="background:rgba(74,127,212,.15);color:var(--blue);padding:4px 10px;border-radius:12px;font-weight:800;font-size:11px">' + count + ' total</span>' : '<span style="color:var(--muted)">0</span>') + '</td>';
-      html += '<td style="padding:14px 16px;">' + (activos > 0 ? '<span style="background:rgba(34,197,94,.15);color:var(--green);padding:4px 10px;border-radius:12px;font-weight:800;font-size:11px">' + activos + ' activas</span>' : '<span style="color:var(--muted)">0</span>') + '</td>';
-      html += '<td style="padding:14px 16px;font-weight:800;color:var(--gold)">' + mrrStr + '</td>';
-      html += '</tr>';
+    html += '<tr style="border-bottom:1px solid var(--b)">';
+    html += '<td style="padding:14px 16px;font-weight:800;font-size:14px">' + flag + ' ' + codigo + '</td>';
+    html += '<td style="padding:14px 16px;color:var(--t2)">' + san(cfg.name) + ' <strong style="color:var(--text)">(' + san(cfg.currency) + ')</strong></td>';
+    html += '<td style="padding:14px 16px;font-weight:900;color:var(--green)">' + cfg.symbol + cfg.price.toLocaleString('en-US') + '<span style="font-size:10px;font-weight:normal;color:var(--muted)">/mes</span></td>';
+    html += '<td style="padding:14px 16px;">' + (count > 0 ? '<span style="background:rgba(74,127,212,.15);color:var(--blue);padding:4px 10px;border-radius:12px;font-weight:800;font-size:11px">' + count + ' total</span>' : '<span style="color:var(--muted)">0</span>') + '</td>';
+    html += '<td style="padding:14px 16px;">' + (activos > 0 ? '<span style="background:rgba(34,197,94,.15);color:var(--green);padding:4px 10px;border-radius:12px;font-weight:800;font-size:11px">' + activos + ' activas</span>' : '<span style="color:var(--muted)">0</span>') + '</td>';
+    html += '<td style="padding:14px 16px;font-weight:800;color:var(--gold)">' + mrrStr + '</td>';
+    html += '</tr>';
   });
   html += '</tbody></table></div>';
   const pane = G('ap-paises');
@@ -351,16 +351,16 @@ function openBizProfile(bizId) {
 
   let workersHtml = '';
   if (b.workers && b.workers.length > 0) {
-    workersHtml = b.workers.map(function(w) {
-      const wAv = w.photo ? '<img src="'+sanitizeImageDataURL(w.photo)+'" style="width:36px;height:36px;border-radius:10px;object-fit:cover">' : '<div style="width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px">'+san((w.name||'?').charAt(0).toUpperCase())+'</div>';
+    workersHtml = b.workers.map(function (w) {
+      const wAv = w.photo ? '<img src="' + sanitizeImageDataURL(w.photo) + '" style="width:36px;height:36px;border-radius:10px;object-fit:cover">' : '<div style="width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px">' + san((w.name || '?').charAt(0).toUpperCase()) + '</div>';
       const apptsCount = w.appointments ? w.appointments.length : 0;
-      const wRev = (w.appointments || []).reduce(function(s, a) { return s + (parseFloat(a.price) || 0); }, 0);
+      const wRev = (w.appointments || []).reduce(function (s, a) { return s + (parseFloat(a.price) || 0); }, 0);
       return '<div onclick="openAdminWorkerProfile(\'' + bizId + '\', \'' + w.id + '\')" style="display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer;transition:border-color 0.2s" onmouseover="this.style.borderColor=\'var(--blue)\'" onmouseout="this.style.borderColor=\'var(--b)\'">' +
-             wAv +
-             '<div style="flex:1"><div style="font-weight:700;font-size:13px;color:var(--text)">'+san(w.name)+'</div><div style="font-size:11px;color:var(--muted)">'+san(w.spec || w.role || 'Profesional')+'</div></div>' +
-             '<div style="text-align:right"><div style="font-size:12px;font-weight:800;color:var(--green)">'+money(wRev)+'</div><div style="font-size:10px;color:var(--t2)">'+apptsCount+' citas</div></div>' +
-             '<div style="color:var(--muted);font-size:18px;margin-left:4px">›</div>' +
-             '</div>';
+        wAv +
+        '<div style="flex:1"><div style="font-weight:700;font-size:13px;color:var(--text)">' + san(w.name) + '</div><div style="font-size:11px;color:var(--muted)">' + san(w.spec || w.role || 'Profesional') + '</div></div>' +
+        '<div style="text-align:right"><div style="font-size:12px;font-weight:800;color:var(--green)">' + money(wRev) + '</div><div style="font-size:10px;color:var(--t2)">' + apptsCount + ' citas</div></div>' +
+        '<div style="color:var(--muted);font-size:18px;margin-left:4px">›</div>' +
+        '</div>';
     }).join('');
   } else {
     workersHtml = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:14px;background:var(--bg);border-radius:12px;border:1px solid var(--b);">No hay profesionales registrados.</div>';
@@ -409,15 +409,15 @@ function openAdminWorkerProfile(bizId, workerId) {
   const rev = appts.reduce(function (s, a) { return s + (parseFloat(a.price) || 0); }, 0);
   const servicesCount = w.services ? w.services.length : 0;
 
-  const av = w.photo ? '<img src="' + sanitizeImageDataURL(w.photo) + '" style="width:100%;height:100%;object-fit:cover" alt="Foto">' : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;font-weight:900">'+san((w.name||'?').charAt(0).toUpperCase())+'</div>';
+  const av = w.photo ? '<img src="' + sanitizeImageDataURL(w.photo) + '" style="width:100%;height:100%;object-fit:cover" alt="Foto">' : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;font-weight:900">' + san((w.name || '?').charAt(0).toUpperCase()) + '</div>';
 
   let servicesHtml = '';
   if (w.services && w.services.length > 0) {
-     servicesHtml = w.services.map(function(s) {
-       return '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b);font-size:13px"><span style="color:var(--text);font-weight:600">'+san(s.name)+'</span><span style="color:var(--green);font-weight:800">'+money(parseFloat(s.price)||0)+'</span></div>';
-     }).join('');
+    servicesHtml = w.services.map(function (s) {
+      return '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b);font-size:13px"><span style="color:var(--text);font-weight:600">' + san(s.name) + '</span><span style="color:var(--green);font-weight:800">' + money(parseFloat(s.price) || 0) + '</span></div>';
+    }).join('');
   } else {
-     servicesHtml = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:10px">No tiene servicios registrados.</div>';
+    servicesHtml = '<div style="color:var(--muted);font-size:12px;text-align:center;padding:10px">No tiene servicios registrados.</div>';
   }
 
   const html = '<div style="display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:20px;">'
@@ -431,7 +431,7 @@ function openAdminWorkerProfile(bizId, workerId) {
     + '<div class="sbox" style="padding:16px;text-align:center"><div class="slbl">Ingresos Generados</div><div class="snum" style="font-size:24px;color:var(--green)">' + money(rev) + '</div></div>'
     + '</div>'
     + '<div class="card" style="padding:18px">'
-    + '<div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:14px;letter-spacing:0.5px">Catálogo de Servicios ('+servicesCount+')</div>'
+    + '<div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:14px;letter-spacing:0.5px">Catálogo de Servicios (' + servicesCount + ')</div>'
     + '<div style="max-height:180px;overflow-y:auto;padding-right:6px">' + servicesHtml + '</div>'
     + '</div>'
     + '<div style="margin-top:20px"><button class="btn btn-dark" onclick="closeOv(\'ov-worker-profile\')" style="width:100%;font-size:14px">Volver al negocio</button></div>';
@@ -580,7 +580,7 @@ async function confirmActivateBiz() {
 
   closeOv('ov-activate');
   closeOv('ov-biz-profile');
-  
+
   const baseDate = (b.plan === 'active' && b.expires_at && new Date(b.expires_at) > new Date()) ? new Date(b.expires_at) : new Date();
   baseDate.setMonth(baseDate.getMonth() + meses);
   b.expires_at = baseDate.toISOString().split('T')[0];
@@ -709,7 +709,7 @@ async function renderAfiliadosAdmin() {
   }
 }
 
-window.crearAfiliado = function() {
+window.crearAfiliado = function () {
   if (!G('ov-afiliado')) {
     const html = `
       <div class="ov" id="ov-afiliado">
@@ -738,7 +738,7 @@ window.crearAfiliado = function() {
     `;
     document.body.insertAdjacentHTML('beforeend', html);
   }
-  
+
   hideErr('af-err');
   G('af-name').value = '';
   G('af-code').value = '';
@@ -747,14 +747,14 @@ window.crearAfiliado = function() {
   setTimeout(() => { const i = G('af-name'); if (i) i.focus(); }, 200);
 };
 
-window.guardarAfiliado = async function() {
+window.guardarAfiliado = async function () {
   const n = V('af-name');
   const c = V('af-code').toUpperCase();
   const e = V('af-email');
   hideErr('af-err');
 
   if (!n || !c) { showErr('af-err', 'Nombre y código son obligatorios.'); return; }
-  
+
   const btn = G('af-btn-save');
   const originalText = btn.textContent;
   btn.textContent = 'Guardando...';
@@ -766,10 +766,10 @@ window.guardarAfiliado = async function() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: n, code: c, email: e })
     });
-    
+
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Error al guardar');
-    
+
     toast('Vendedor creado con éxito', '#22C55E');
     closeOv('ov-afiliado');
     renderAfiliadosAdmin();
@@ -781,9 +781,9 @@ window.guardarAfiliado = async function() {
   }
 };
 
-window.openAffiliateDetails = function(code, name) {
+window.openAffiliateDetails = function (code, name) {
   const bizs = DB.businesses.filter(b => (b.referred_by_code || '').toUpperCase() === code.toUpperCase());
-  
+
   if (!G('ov-affiliate-details')) {
     const html = `
       <div class="ov" id="ov-affiliate-details">
@@ -801,7 +801,7 @@ window.openAffiliateDetails = function(code, name) {
 
   G('ad-ttl').textContent = 'Referidos por ' + name;
   const listEl = G('ad-list');
-  
+
   if (bizs.length === 0) {
     listEl.innerHTML = '<div style="text-align:center; padding:30px; color:var(--muted); font-size:13px;">Este vendedor aún no ha referido ningún negocio.</div>';
   } else {
@@ -826,6 +826,6 @@ window.openAffiliateDetails = function(code, name) {
     });
     listEl.innerHTML = lh;
   }
-  
+
   openOv('ov-affiliate-details');
-};
+};
