@@ -15,7 +15,14 @@ var _rtClientChannel = null;
 
 var _refreshTimerWorker = null;
 var _refreshTimerBiz = null;
+var _refreshTimerClient = null;
 var _smartPollTimer = null;
+var _refreshInFlight = false;
+var _lastRefreshAt = 0;
+
+var RT_POLL_CONNECTED_MS = 300000; // 5 min cuando WebSocket Realtime está conectado
+var RT_POLL_FALLBACK_MS = 90000;   // 90 s si Realtime se desconecta
+var RT_MIN_COOLDOWN_MS = 15000;    // Evita ráfagas duplicadas al cambiar pestaña/ventana
 
 var _handledRealtimeEvents = {};
 function markEventHandled(apptId, type) {
@@ -54,7 +61,10 @@ async function initSupabaseRealtime() {
 async function subscribeWorkerRealtime(workerId, bizId) {
   if (!workerId || !bizId) return;
   var client = await initSupabaseRealtime();
-  if (!client) return;
+  if (!client) {
+    startSmartPolling(workerId, bizId, RT_POLL_FALLBACK_MS);
+    return;
+  }
 
   unsubscribeRealtime();
   var channelName = 'worker-appointments-' + workerId;
@@ -68,10 +78,10 @@ async function subscribeWorkerRealtime(workerId, bizId) {
       console.log('Worker Realtime Status:', status);
       if (status === 'SUBSCRIBED') {
         showRealtimeIndicator(true);
-        startSmartPolling(workerId, bizId, 60000);
-      } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+        startSmartPolling(workerId, bizId, RT_POLL_CONNECTED_MS);
+      } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
         showRealtimeIndicator(false);
-        startSmartPolling(workerId, bizId, 20000);
+        startSmartPolling(workerId, bizId, RT_POLL_FALLBACK_MS);
       }
     });
 }
@@ -82,7 +92,10 @@ async function subscribeWorkerRealtime(workerId, bizId) {
 async function subscribeBizRealtime(bizId) {
   if (!bizId) return;
   var client = await initSupabaseRealtime();
-  if (!client) return;
+  if (!client) {
+    startSmartPolling(null, bizId, RT_POLL_FALLBACK_MS);
+    return;
+  }
 
   if (_rtBizChannel) { _rtBizChannel.unsubscribe(); _rtBizChannel = null; }
   var channelName = 'biz-appointments-' + bizId;
@@ -96,10 +109,10 @@ async function subscribeBizRealtime(bizId) {
       console.log('Biz Realtime Status:', status);
       if (status === 'SUBSCRIBED') {
         showRealtimeIndicator(true);
-        startSmartPolling(null, bizId, 60000);
-      } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+        startSmartPolling(null, bizId, RT_POLL_CONNECTED_MS);
+      } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
         showRealtimeIndicator(false);
-        startSmartPolling(null, bizId, 20000);
+        startSmartPolling(null, bizId, RT_POLL_FALLBACK_MS);
       }
     });
 }
@@ -119,22 +132,23 @@ async function subscribeClientRealtime(bizId) {
     .channel(channelName)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments', filter: 'business_id=eq.' + bizId },
       function (payload) {
-        safeRefreshClientUI(bizId);
+        if (_refreshTimerClient) clearTimeout(_refreshTimerClient);
+        _refreshTimerClient = setTimeout(function () { safeRefreshClientUI(bizId); }, 600);
       }
     )
     .subscribe();
 }
 
 async function safeRefreshClientUI(bizId) {
-  if (typeof fetchBizFromCloud !== 'function') return;
-  const freshData = await fetchBizFromCloud(bizId);
-  if (!freshData) return;
-
-  if (typeof window.autoCompletePastAppointments === 'function') {
-    if (window.autoCompletePastAppointments(freshData)) {
-      if (typeof syncAppointmentsToCloud === 'function') syncAppointmentsToCloud(freshData);
-    }
+  if (typeof fetchBizFromCloud !== 'function' || _refreshInFlight) return;
+  _refreshInFlight = true;
+  let freshData = null;
+  try {
+    freshData = await fetchBizFromCloud(bizId);
+  } finally {
+    _refreshInFlight = false;
   }
+  if (!freshData) return;
 
   let index = DB.businesses.findIndex(function (b) { return b.id === bizId; });
   if (index >= 0) DB.businesses[index] = freshData;
@@ -215,7 +229,7 @@ function handleAppointmentChange(payload, workerId, bizId) {
   }
 
   if (_refreshTimerWorker) clearTimeout(_refreshTimerWorker);
-  _refreshTimerWorker = setTimeout(function () { safeRefreshWorkerUI(workerId, bizId); }, 400);
+  _refreshTimerWorker = setTimeout(function () { safeRefreshWorkerUI(workerId, bizId, true); }, 400);
 }
 
 /* ══════════════════════════
@@ -253,7 +267,7 @@ function handleBizAppointmentChange(payload, bizId) {
   }
 
   if (_refreshTimerBiz) clearTimeout(_refreshTimerBiz);
-  _refreshTimerBiz = setTimeout(function () { safeRefreshBizUI(bizId); }, 400);
+  _refreshTimerBiz = setTimeout(function () { safeRefreshBizUI(bizId, true); }, 400);
 }
 
 /* ══════════════════════════
@@ -436,13 +450,13 @@ function showRealtimeIndicator(connected) {
 
 function startSmartPolling(workerId, bizId, intervalMs) {
   if (_smartPollTimer) clearInterval(_smartPollTimer);
-  var interval = intervalMs || 30000;
+  var interval = intervalMs || RT_POLL_CONNECTED_MS;
   _smartPollTimer = setInterval(function () {
     if (document.hidden) return; // Pausa si el usuario no está viendo la pantalla
     if (workerId && typeof CUR_WORKER !== 'undefined' && CUR_WORKER) {
-      safeRefreshWorkerUI(workerId, bizId);
+      safeRefreshWorkerUI(workerId, bizId, false);
     } else if (bizId && typeof CUR !== 'undefined' && CUR) {
-      safeRefreshBizUI(bizId);
+      safeRefreshBizUI(bizId, false);
     }
   }, interval);
 }
@@ -457,9 +471,17 @@ function _calcAppointmentsHash(appts) {
   }).join('|');
 }
 
-async function safeRefreshWorkerUI(workerId, bizId) {
-  if (typeof fetchBizFromCloud !== 'function') return;
-  const freshData = await fetchBizFromCloud(bizId);
+async function safeRefreshWorkerUI(workerId, bizId, force) {
+  if (typeof fetchBizFromCloud !== 'function' || _refreshInFlight) return;
+  if (!force && (Date.now() - _lastRefreshAt < RT_MIN_COOLDOWN_MS)) return;
+  _refreshInFlight = true;
+  _lastRefreshAt = Date.now();
+  let freshData = null;
+  try {
+    freshData = await fetchBizFromCloud(bizId);
+  } finally {
+    _refreshInFlight = false;
+  }
   if (!freshData) return;
 
   if (typeof window.autoCompletePastAppointments === 'function') {
@@ -510,9 +532,17 @@ async function safeRefreshWorkerUI(workerId, bizId) {
   }
 }
 
-async function safeRefreshBizUI(bizId) {
-  if (typeof fetchBizFromCloud !== 'function') return;
-  const freshData = await fetchBizFromCloud(bizId);
+async function safeRefreshBizUI(bizId, force) {
+  if (typeof fetchBizFromCloud !== 'function' || _refreshInFlight) return;
+  if (!force && (Date.now() - _lastRefreshAt < RT_MIN_COOLDOWN_MS)) return;
+  _refreshInFlight = true;
+  _lastRefreshAt = Date.now();
+  let freshData = null;
+  try {
+    freshData = await fetchBizFromCloud(bizId);
+  } finally {
+    _refreshInFlight = false;
+  }
   if (!freshData) return;
 
   // Comparar si hubo cambios reales antes de serializar o re-dibujar
@@ -564,17 +594,18 @@ function unsubscribeRealtime() {
   if (_rtChannel) { _rtChannel.unsubscribe(); _rtChannel = null; }
   if (_rtBizChannel) { _rtBizChannel.unsubscribe(); _rtBizChannel = null; }
   if (_rtClientChannel) { _rtClientChannel.unsubscribe(); _rtClientChannel = null; }
+  if (_refreshTimerClient) { clearTimeout(_refreshTimerClient); _refreshTimerClient = null; }
   if (_smartPollTimer) { clearInterval(_smartPollTimer); _smartPollTimer = null; }
   showRealtimeIndicator(false);
 }
 
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden) {
-    // Forzar actualización instantánea al volver a mirar la pantalla
+    // Refresca al volver a la pestaña respetando cooldown para no saturar Supabase
     if (typeof CUR_WORKER !== 'undefined' && CUR_WORKER && typeof DB !== 'undefined' && DB && DB.currentWorker) {
-      safeRefreshWorkerUI(CUR_WORKER.id, DB.currentWorker.bizId);
+      safeRefreshWorkerUI(CUR_WORKER.id, DB.currentWorker.bizId, false);
     } else if (typeof CUR !== 'undefined' && CUR && CUR.id && typeof DB !== 'undefined' && DB && DB.currentBiz) {
-      safeRefreshBizUI(CUR.id);
+      safeRefreshBizUI(CUR.id, false);
     }
   }
 });
@@ -582,13 +613,11 @@ document.addEventListener("visibilitychange", function () {
 function connectRealtimeForCurrentUser() {
   if (typeof CUR_WORKER !== 'undefined' && CUR_WORKER && DB && DB.currentWorker) {
     subscribeWorkerRealtime(CUR_WORKER.id, DB.currentWorker.bizId);
-    startSmartPolling(CUR_WORKER.id, DB.currentWorker.bizId);
     requestNotificationPermission();
     return;
   }
   if (typeof CUR !== 'undefined' && CUR && CUR.id && DB && DB.currentBiz) {
     subscribeBizRealtime(CUR.id);
-    startSmartPolling(null, CUR.id);
     requestNotificationPermission();
     return;
   }

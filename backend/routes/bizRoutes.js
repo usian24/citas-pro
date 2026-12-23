@@ -344,16 +344,21 @@ router.get('/public-client-loyalty', async (req, res) => {
 // ═══════════════════════════════════════════════════════════════════
 // HELPER: Traer TODAS las citas sin el tope de 1.000 filas de Supabase
 // ═══════════════════════════════════════════════════════════════════
-async function fetchAllAppointments(businessId) {
+async function fetchAllAppointments(businessId, options) {
+  const opts = options || {};
+  const cols = opts.columns || '*';
+  const minDate = opts.minDate || null;
   let allAppointments = [];
   let from = 0;
   const batchSize = 1000;
 
   while (true) {
-    const { data, error } = await supabase
+    let query = supabase
       .from('appointments')
-      .select('*')
-      .eq('business_id', businessId)
+      .select(cols)
+      .eq('business_id', businessId);
+    if (minDate) query = query.gte('date', minDate);
+    const { data, error } = await query
       .order('date', { ascending: false })
       .order('time', { ascending: false })
       .range(from, from + batchSize - 1);
@@ -433,8 +438,17 @@ router.get('/get-biz', optionalAuth, async (req, res) => {
       .select('id, business_id, created_at, name, email, phone, avatar, cover, role, horario, commission_services, commission_products, active')
       .eq('business_id', bizId);
 
-    // Traer appointments (paginadas)
-    const appointments = await fetchAllAppointments(bizId);
+    // Traer appointments: completas si está autenticado; solo recientes/futuras y sin PII para visitantes públicos
+    let appointments;
+    if (isPriv) {
+      appointments = await fetchAllAppointments(bizId);
+    } else {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      appointments = await fetchAllAppointments(bizId, {
+        columns: 'id, worker_id, date, time, service_name, status',
+        minDate: yesterday
+      });
+    }
 
     // Traer services
     const { data: services } = await supabase
