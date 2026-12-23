@@ -194,8 +194,14 @@
 
   /* testimonial */
   .testi{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center}
-  .testi-media{min-height:300px;border-radius:var(--radius);background:linear-gradient(145deg,#1c3a5e,#0a1530);position:relative;overflow:hidden}
-  .testi-media::after{content:"“";position:absolute;top:10px;left:26px;font-size:160px;color:rgba(63,134,207,.3);font-weight:800;line-height:1}
+  .testi-media{min-height:320px;border-radius:var(--radius);background:var(--navy);position:relative;overflow:hidden;border:1px solid rgba(63,134,207,.2);box-shadow:0 24px 48px -24px rgba(8,15,34,.45)}
+  .testi-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .testi-media::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,15,34,.22) 0%,rgba(6,11,24,.78) 100%);z-index:1}
+  .testi-media::after{content:"“";position:absolute;top:12px;left:24px;font-size:130px;color:rgba(111,201,230,.5);font-weight:800;line-height:1;z-index:2}
+  .testi-cap{position:absolute;left:22px;right:22px;bottom:20px;z-index:2;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .testi-cap b{display:block;font-size:15px;font-weight:800;line-height:1.2}
+  .testi-cap span{font-size:12.5px;color:rgba(235,244,255,.82);font-weight:500}
+  .testi-stars{background:rgba(8,15,34,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#ffd23f;white-space:nowrap}
   .testi blockquote{font-size:27px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
   .testi .who{margin-top:22px;display:flex;align-items:center;gap:14px}
   .testi .who .av{width:52px;height:52px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0}
@@ -494,7 +500,16 @@
 <!-- testimonial -->
 <section>
   <div class="wrap testi">
-    <div class="testi-media"></div>
+    <div class="testi-media">
+      <img src="/assets/img/about-us.jpg" alt="Vershka Barber Studio usando Ai booking" loading="lazy" />
+      <div class="testi-cap">
+        <div>
+          <b>Vershka Barber Studio</b>
+          <span>Agenda digital · Caja diaria · Reservas 24/7</span>
+        </div>
+        <span class="testi-stars">★ 4.9/5</span>
+      </div>
+    </div>
     <div>
       <blockquote>Antes llevaba la agenda en una libreta y perdía citas. Con Ai booking tengo la caja cuadrada cada noche y mis clientes reservan solos.</blockquote>
       <div class="who">
@@ -592,10 +607,6 @@
       <h2>Haz crecer tu barbería con Ai booking.</h2>
       <p>30 días gratis · Sin tarjeta de crédito · Sin permanencia.</p>
       <div class="cta-row"><a href="/app?action=register" class="btn btn-dark">Pruébalo gratis</a></div>
-      <div class="badges">
-        <div class="badge">🍎<div><div class="big">App Store</div><small>Descárgala pronto</small></div></div>
-        <div class="badge">▶️<div><div class="big">Google Play</div><small>Descárgala pronto</small></div></div>
-      </div>
     </div>
   </div>
 </section>
@@ -621,8 +632,8 @@
         <p>Tu agenda, más simple. La app de reservas, caja y mini-web hecha para barberías y salones.</p>
       </div>
       <div class="fcol"><h4>Plataforma</h4><a href="#funciones">Agenda y equipo</a><a href="#funciones">Finanzas y caja</a><a href="#precios">Planes y precios</a><a href="/app">Acceder al panel</a></div>
-      <div class="fcol"><h4>Negocios</h4><a href="#negocios">Barberías</a><a href="#negocios">Peluquerías</a><a href="#negocios">Estudios de uñas</a><a href="#negocios">Spa y masajes</a></div>
-      <div class="fcol"><h4>Empieza en 2 min</h4><a href="/app?action=register">Crear cuenta ahora →</a><a href="/privacidad">Política de privacidad</a><a href="/terminos">Términos y condiciones</a></div>
+      <div class="fcol"><h4>Negocios</h4><a href="/para-quien">Para quién es</a><a href="/#negocios">Barberías</a><a href="/#negocios">Peluquerías</a><a href="/#negocios">Estudios de uñas</a><a href="/#negocios">Spa y masajes</a></div>
+      <div class="fcol"><h4>Empresa y legal</h4><a href="/nosotros">Sobre nosotros</a><a href="/privacidad">Política de privacidad</a><a href="/terminos">Términos y condiciones</a><a href="/reembolsos">Política de reembolsos</a></div>
     </div>
     <div class="fbottom"><span>© 2026 Ai booking · Todos los derechos reservados</span><div class="social">📷 🎵 ▶️ in</div></div>
   </div>
