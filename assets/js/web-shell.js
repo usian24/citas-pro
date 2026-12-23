@@ -25,7 +25,7 @@
       + '.aib-header-actions{display:flex;align-items:center;gap:18px}'
       + '.aib-link-login{color:#fff;font-weight:600;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:7px;text-transform:none!important;letter-spacing:normal!important}'
       + '.aib-link-login:hover{color:#8fc4ff}'
-      + '.aib-boss-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer;border:none;border-radius:999px;padding:10px 20px;background:#3f86cf;color:#fff;text-decoration:none;box-shadow:0 10px 26px -12px rgba(63,134,207,.42)}'
+      + '.aib-boss-btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:8px;font-weight:700;font-size:13.5px;line-height:1.15;white-space:nowrap;cursor:pointer;border:none;border-radius:999px;padding:9px 18px;background:#3f86cf;color:#fff;text-decoration:none;box-shadow:0 10px 26px -12px rgba(63,134,207,.42)}'
       + '.aib-boss-btn:hover{background:#2f6cab}'
       + '.aib-burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px}'
       + '.aib-burger span{width:26px;height:2.5px;background:#fff;border-radius:2px;display:block}'
@@ -44,7 +44,7 @@
       + '.aib-fcol p{font-size:14px;color:#9fb0c9;max-width:260px;line-height:1.5;margin:0}'
       + '.aib-fbottom{border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-top:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;font-size:13px;color:#7e8ea6}'
       + '@media(max-width:980px){.aib-nav,.aib-link-login{display:none!important}.aib-burger{display:flex!important}.aib-fgrid{grid-template-columns:1fr 1fr}}'
-      + '@media(max-width:560px){.aib-fgrid{grid-template-columns:1fr}.aib-logo-img{height:24px}.aib-boss-btn{padding:8px 14px;font-size:13px}}';
+      + '@media(max-width:560px){.aib-fgrid{grid-template-columns:1fr}.aib-nav-wrap{height:64px;gap:8px}.aib-header-actions{gap:8px}.aib-logo-img{height:22px}.aib-boss-btn{padding:7px 13px;font-size:12.5px;line-height:1.1}}';
     document.head.appendChild(s);
   }
 
